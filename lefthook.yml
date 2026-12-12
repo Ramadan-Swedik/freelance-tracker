@@ -1,0 +1,46 @@
+# Lefthook: https://lefthook.dev
+#
+# A lighter copy of CI that runs on every commit: format, lint and types on the
+# staged files, then the tests. No build: CI builds. `composer setup` installs
+# these hooks. Never skip them with --no-verify (RULES.md section 3).
+
+pre-commit:
+    parallel: true
+    jobs:
+        - name: pint
+          glob: '*.php'
+          run: php vendor/bin/pint {staged_files}
+          stage_fixed: true
+
+        - name: vite-plus
+          glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,yml,yaml,md}'
+          run: npx vp check --fix --no-error-on-unmatched-pattern {staged_files}
+          stage_fixed: true
+
+        # Only the paths phpstan.neon analyses, so the hook never fails a file CI would pass.
+        # (`**` needs one folder or more here, hence each folder twice.)
+        - name: phpstan
+          glob:
+              - 'app/*.php'
+              - 'app/**/*.php'
+              - 'config/*.php'
+              - 'config/**/*.php'
+              - 'database/*.php'
+              - 'database/**/*.php'
+              - 'routes/*.php'
+              - 'routes/**/*.php'
+              - 'bootstrap/app.php'
+          run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G {staged_files}
+
+        - name: typescript
+          glob: '*.{ts,tsx}'
+          run: npm run types:check
+
+        - name: tests
+          glob: '*.{php,ts,tsx}'
+          run: php artisan test --compact
+
+commit-msg:
+    jobs:
+        - name: message shape
+          run: node scripts/check-commit-msg.mjs {1}
