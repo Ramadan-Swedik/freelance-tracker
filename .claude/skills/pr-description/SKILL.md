@@ -71,30 +71,30 @@ no screen to test, so its test plan is "read the rendered file on GitHub").
 ## 5. Habits that make a PR easy to trust
 
 - **Exact steps.** "Invoices, New invoice, amount 1000, due date yesterday", not "it breaks sometimes".
-- **Proof in numbers.** "14 clients, page loads in 0.6 s", "1000 USD shows 11,540.000 LYD at 11.54".
+- **Proof in numbers.** "14 clients, page loads in 0.6 s", "a 1000 USD invoice shows 11,540.000 LYD at 11.54".
 - **Own side effects.** "Heads up: the dashboard total now excludes drafts." Put it under Why.
 - **Leave work explicitly.** "The Arabic labels are a placeholder; left for a later PR."
 
 ## 6. Example
 
 ```markdown
-# show invoice amounts in LYD at the parallel rate
+# show the LYD value of USD invoices at the parallel rate
 
 ## What
 
-Every invoice amount now shows its LYD value under the USD price, at the latest parallel-market rate.
+Every USD invoice now shows its LYD value under the USD price, at the latest parallel-market rate.
 Open Invoices to see it; the rate and its date are in the page header.
 
 ## Why
 
-FR4 prices invoices for Libyan clients, who think in LYD at the parallel rate, not the official one.
+Clients abroad are billed in USD, but the freelancer counts money in LYD at the parallel rate, not the official one.
 `formatMoney()` in `resources/js/lib/money.ts` now takes a rate; the page gets the rate from
 `ExchangeRateController` as a prop. LYD shows 3 decimals, USD 2.
 
 ## How I checked it
 
-Seeded 3 invoices (1000, 250.5, 0 USD) with the rate at 11.54.
-They showed 11,540.000, 2,890.770 and 0.000 LYD. Checked at 320px and 1440px, in Chrome.
+Seeded 3 USD invoices (1000, 250.5, 0) and 1 LYD invoice (500.250) with the rate at 11.54.
+The USD ones showed 11,540.000, 2,890.770 and 0.000 LYD; the LYD one showed 500.250 LYD and no conversion. Checked at 320px and 1440px, in Chrome.
 
 - [x] lint, types and tests are green (the commit hook ran, no --no-verify)
 - [x] no console.log, no commented-out code, nothing half-finished
