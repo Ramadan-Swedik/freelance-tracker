@@ -22,8 +22,10 @@ Non-functional: pages load in under 2 s (NFR1), Bcrypt passwords and session tim
 nightly backups (NFR3), works from 320px phones to desktops (NFR4), foreign keys with cascade
 delete and fixed status values (NFR5).
 
-**Money:** amounts are stored in USD. They are also shown in Libyan dinars at the parallel-market
-rate, with 3 decimals. The rate is fetched once a day, kept in the database, and can be overridden by hand.
+**Money:** the app is Libyan, so invoices are in Libyan dinars (LYD) by default, shown with 3 decimals.
+An invoice can be in USD instead, for clients outside Libya, shown with 2 decimals. A USD invoice also
+shows its LYD value at the parallel-market rate, and the dashboard's overdue sum is in LYD. The rate is
+fetched once a day, kept in the database, and can be overridden by hand.
 
 ## Stack
 
