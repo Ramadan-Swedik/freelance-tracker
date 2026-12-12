@@ -17,8 +17,19 @@ pre-commit:
           run: npx vp check --fix --no-error-on-unmatched-pattern {staged_files}
           stage_fixed: true
 
+        # Only the paths phpstan.neon analyses, so the hook never fails a file CI would pass.
+        # (`**` needs one folder or more here, hence each folder twice.)
         - name: phpstan
-          glob: '*.php'
+          glob:
+              - 'app/*.php'
+              - 'app/**/*.php'
+              - 'config/*.php'
+              - 'config/**/*.php'
+              - 'database/*.php'
+              - 'database/**/*.php'
+              - 'routes/*.php'
+              - 'routes/**/*.php'
+              - 'bootstrap/app.php'
           run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G {staged_files}
 
         - name: typescript
