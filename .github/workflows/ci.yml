@@ -1,0 +1,92 @@
+# Every pull request into development or main, and every push to them, runs
+# everything the commit hook runs plus the production build. A red check
+# blocks the merge into main. Nothing here can be skipped with --no-verify.
+name: CI
+
+on:
+  pull_request:
+    branches: [development, main]
+    # "edited" re-runs the PR shape check after the title or body changes.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [development, main]
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the commit message check reads the whole PR range
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-commit-msg.mjs --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+      - name: Install
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          cp .env.example .env
+          php artisan key:generate
+
+      # First, because it generates the route helpers in resources/js/actions
+      # that the type check reads, and the Vite manifest the page tests load.
+      - name: Build
+        run: npm run build
+
+      - name: Format and lint (Pint, Vite+)
+        run: |
+          composer lint:check
+          npm run check
+
+      - name: Types (PHPStan, TypeScript)
+        run: |
+          composer types:check
+          npm run types:check
+
+      - name: Tests
+        run: php artisan test
+
+  pr-shape:
+    name: PR shape
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Title and body follow the pr-description skill
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-pr-body.mjs
