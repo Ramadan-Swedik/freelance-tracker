@@ -24,4 +24,13 @@ class DashboardTest extends TestCase
         $response = $this->get(route('dashboard'));
         $response->assertOk();
     }
+
+    public function test_a_user_who_never_verified_their_email_can_use_the_dashboard_and_settings()
+    {
+        $user = User::factory()->unverified()->create();
+        $this->actingAs($user);
+
+        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('appearance.edit'))->assertOk();
+    }
 }
