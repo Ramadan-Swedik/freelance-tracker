@@ -71,39 +71,39 @@ no screen to test, so its test plan is "read the rendered file on GitHub").
 ## 5. Habits that make a PR easy to trust
 
 - **Exact steps.** "Invoices, New invoice, amount 1000, due date yesterday", not "it breaks sometimes".
-- **Proof in numbers.** "14 clients, page loads in 0.6 s", "a 1000 USD invoice shows 11,540.000 LYD at 11.54".
+- **Proof in numbers.** "14 clients, page loads in 0.6 s", "3 overdue invoices add up to 1,250.625 LYD".
 - **Own side effects.** "Heads up: the dashboard total now excludes drafts." Put it under Why.
 - **Leave work explicitly.** "The Arabic labels are a placeholder; left for a later PR."
 
 ## 6. Example
 
 ```markdown
-# show the LYD value of USD invoices at the parallel rate
+# show the total overdue sum on the dashboard
 
 ## What
 
-Every USD invoice now shows its LYD value under the USD price, at the latest parallel-market rate.
-Open Invoices to see it; the rate and its date are in the page header.
+The dashboard now shows the total of every overdue invoice, in LYD with 3 decimals, next to the client count.
+Paid, pending and draft invoices are not counted.
 
 ## Why
 
-Clients abroad are billed in USD, but the freelancer counts money in LYD at the parallel rate, not the official one.
-`formatMoney()` in `resources/js/lib/money.ts` now takes a rate; the page gets the rate from
-`ExchangeRateController` as a prop. LYD shows 3 decimals, USD 2.
+FR5 asks for exactly two metrics on the home screen, and this is the second one (UC3).
+The sum comes from `DashboardController` as `overdueSum`; the page formats it with `formatMoney()` in
+`resources/js/lib/money.ts`, like every other amount.
 
 ## How I checked it
 
-Seeded 3 USD invoices (1000, 250.5, 0) and 1 LYD invoice (500.250) with the rate at 11.54.
-The USD ones showed 11,540.000, 2,890.770 and 0.000 LYD; the LYD one showed 500.250 LYD and no conversion. Checked at 320px and 1440px, in Chrome.
+Seeded 3 overdue invoices (1,000.000, 250.500 and 0.125) and 1 paid invoice (500.000).
+The dashboard showed 1,250.625 د.ل and loaded in 0.4 s. Checked at 320px and 1440px, in Chrome.
 
 - [x] lint, types and tests are green (the commit hook ran, no --no-verify)
 - [x] no console.log, no commented-out code, nothing half-finished
 
 ## Test plan
 
-1. `php artisan migrate:fresh --seed`, then `composer dev`, and log in as the seeded user.
-2. Open Invoices. The first invoice shows 1,000.00 USD and 11,540.000 LYD.
-3. Shrink the window to 320px. Both amounts stay on screen without a sideways scroll.
+1. `php artisan migrate:fresh --seed`, then `composer dev`, and log in as the first seeded freelancer.
+2. Open the dashboard. Total overdue shows 1,250.625 د.ل.
+3. Mark one overdue invoice as Paid, then reload the dashboard. The total drops by that invoice's amount.
 ```
 
 ## 7. Review mode
