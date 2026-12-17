@@ -78,6 +78,10 @@
     --brand-purple: #6a4bc4;
     --brand-indigo: #2c3592;
     --brand-navy: #10121a;
+    --galaxy-core: #18204d;
+    --galaxy-edge: #05060b;
+    --star: rgb(255 255 255 / 0.9);
+    --star-dim: rgb(214 228 255 / 0.55);
 
     --background: #f0f4fa;
     --foreground: #191b23;
@@ -170,6 +174,291 @@
 @keyframes brand-flow {
     to {
         background-position: -200% 0;
+    }
+}
+
+/* ---------- Home page: galaxy background and floating logo ---------- */
+
+/* Gradient text for the brand name. */
+@utility text-brand-gradient {
+    background-image: linear-gradient(
+        90deg,
+        var(--brand-sky),
+        var(--brand-periwinkle),
+        var(--brand-violet)
+    );
+    background-clip: text;
+    color: transparent;
+}
+
+@layer components {
+    .galaxy {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: radial-gradient(
+            ellipse at 50% 45%,
+            var(--galaxy-core) 0%,
+            var(--brand-navy) 55%,
+            var(--galaxy-edge) 100%
+        );
+    }
+
+    /* Coloured clouds that drift and fade in and out. */
+    .galaxy-nebula {
+        position: absolute;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 9999px;
+        background: radial-gradient(
+            circle,
+            color-mix(in oklab, var(--nebula) 55%, transparent) 0%,
+            color-mix(in oklab, var(--nebula) 18%, transparent) 40%,
+            transparent 68%
+        );
+        will-change: transform, opacity;
+        animation:
+            nebula-drift var(--drift, 40s) ease-in-out infinite alternate,
+            nebula-pulse var(--pulse, 12s) ease-in-out infinite alternate;
+    }
+    .galaxy-nebula-sky {
+        --nebula: var(--brand-sky);
+        --drift: 46s;
+        --pulse: 11s;
+        top: -30vmax;
+        left: -25vmax;
+    }
+    .galaxy-nebula-violet {
+        --nebula: var(--brand-violet);
+        --drift: 38s;
+        --pulse: 14s;
+        right: -30vmax;
+        bottom: -35vmax;
+        animation-direction: alternate-reverse;
+    }
+    .galaxy-nebula-indigo {
+        --nebula: var(--brand-cornflower);
+        --drift: 52s;
+        --pulse: 9s;
+        top: 10vmax;
+        right: -20vmax;
+        width: 55vmax;
+        height: 55vmax;
+    }
+    .galaxy-nebula-purple {
+        --nebula: var(--brand-purple);
+        --drift: 60s;
+        --pulse: 16s;
+        bottom: -25vmax;
+        left: -15vmax;
+        width: 50vmax;
+        height: 50vmax;
+        animation-direction: alternate-reverse;
+    }
+
+    /* Star field and the faint galactic band turn slowly around the centre. */
+    .galaxy-spin {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 130vmax;
+        height: 130vmax;
+        margin: -65vmax 0 0 -65vmax;
+        animation: galaxy-spin 360s linear infinite;
+        will-change: transform;
+    }
+    .galaxy-band {
+        position: absolute;
+        inset: 30% -10%;
+        border-radius: 9999px;
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in oklab, var(--brand-periwinkle) 22%, transparent) 0%,
+            color-mix(in oklab, var(--brand-violet) 10%, transparent) 35%,
+            transparent 70%
+        );
+        transform: rotate(-24deg);
+    }
+    .galaxy-stars,
+    .galaxy-stars-far {
+        position: absolute;
+        inset: 0;
+        background-repeat: repeat;
+    }
+    .galaxy-stars {
+        background-image:
+            radial-gradient(1.5px 1.5px at 20px 30px, var(--star), transparent),
+            radial-gradient(1px 1px at 90px 140px, var(--star), transparent),
+            radial-gradient(
+                1.5px 1.5px at 160px 60px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(1px 1px at 230px 210px, var(--star), transparent),
+            radial-gradient(2px 2px at 280px 110px, var(--star), transparent),
+            radial-gradient(1px 1px at 60px 250px, var(--star), transparent);
+        background-size: 320px 320px;
+        animation: star-twinkle 5s ease-in-out infinite alternate;
+    }
+    .galaxy-stars-far {
+        background-image:
+            radial-gradient(1px 1px at 40px 80px, var(--star-dim), transparent),
+            radial-gradient(
+                1px 1px at 130px 20px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 210px 170px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 330px 260px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 400px 90px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 470px 330px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 90px 400px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 280px 450px,
+                var(--star-dim),
+                transparent
+            );
+        background-size: 500px 500px;
+        animation: star-twinkle 8s ease-in-out infinite alternate-reverse;
+    }
+
+    /* The logo floats; on mouse hover it tilts towards the pointer and glows. */
+    .floating-logo {
+        --tilt-x: 0deg;
+        --tilt-y: 0deg;
+        position: relative;
+        perspective: 900px;
+    }
+    .floating-logo-bob {
+        animation: logo-float 6s ease-in-out infinite;
+    }
+    .floating-logo-tilt {
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1);
+        transition:
+            transform 300ms cubic-bezier(0.2, 0, 0, 1),
+            filter 300ms ease-out;
+        filter: drop-shadow(
+            0 0 28px color-mix(in oklab, var(--brand-sky) 35%, transparent)
+        );
+        transform-style: preserve-3d;
+    }
+    .floating-logo:hover .floating-logo-tilt {
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.06);
+        transition-duration: 120ms, 300ms;
+        filter: drop-shadow(
+                0 0 36px color-mix(in oklab, var(--brand-sky) 55%, transparent)
+            )
+            drop-shadow(
+                0 0 64px
+                    color-mix(in oklab, var(--brand-violet) 45%, transparent)
+            );
+    }
+    .floating-logo-glow {
+        position: absolute;
+        left: 15%;
+        right: 15%;
+        bottom: -1.5rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in oklab, var(--brand-sky) 70%, transparent) 0%,
+            transparent 70%
+        );
+        animation: logo-glow 6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .galaxy-nebula,
+        .galaxy-spin,
+        .galaxy-stars,
+        .galaxy-stars-far,
+        .floating-logo-bob,
+        .floating-logo-glow {
+            animation: none;
+        }
+        .floating-logo-tilt {
+            transition: none;
+        }
+    }
+}
+
+@keyframes nebula-drift {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate(8vmax, 5vmax) rotate(25deg) scale(1.15);
+    }
+    100% {
+        transform: translate(-6vmax, 10vmax) rotate(50deg) scale(0.95);
+    }
+}
+
+@keyframes nebula-pulse {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 0.95;
+    }
+}
+
+@keyframes galaxy-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes star-twinkle {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes logo-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes logo-glow {
+    0%,
+    100% {
+        opacity: 0.9;
+        transform: scaleX(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scaleX(0.8);
     }
 }
 
