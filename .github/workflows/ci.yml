@@ -70,8 +70,10 @@ jobs:
           composer types:check
           npm run types:check
 
-      - name: Tests
-        run: php artisan test
+      - name: Tests (PHPUnit, Vitest)
+        run: |
+          php artisan test
+          npm test
 
   pr-shape:
     name: PR shape
