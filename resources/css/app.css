@@ -19,6 +19,14 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+    --color-heading: var(--heading);
+
+    --color-brand-sky: var(--brand-sky);
+    --color-brand-cornflower: var(--brand-cornflower);
+    --color-brand-violet: var(--brand-violet);
+    --color-brand-purple: var(--brand-purple);
+    --color-brand-indigo: var(--brand-indigo);
+    --color-brand-navy: var(--brand-navy);
 
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
@@ -59,77 +67,440 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    --color-status-neutral: var(--status-neutral);
+    --color-status-neutral-foreground: var(--status-neutral-foreground);
+    --color-status-warning: var(--status-warning);
+    --color-status-warning-foreground: var(--status-warning-foreground);
+    --color-status-success: var(--status-success);
+    --color-status-success-foreground: var(--status-success-foreground);
+    --color-status-danger: var(--status-danger);
+    --color-status-danger-foreground: var(--status-danger-foreground);
+    --color-status-info: var(--status-info);
+    --color-status-info-foreground: var(--status-info-foreground);
+    --color-status-brand: var(--status-brand);
+    --color-status-brand-foreground: var(--status-brand-foreground);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
+    /* Brand palette from the visual identity doc */
+    --brand-sky: #5bb5e8;
+    --brand-periwinkle: #658ce2;
+    --brand-cornflower: #516cd9;
+    --brand-violet: #8446ce;
+    --brand-purple: #6a4bc4;
+    --brand-indigo: #2c3592;
+    --brand-navy: #10121a;
+    --galaxy-core: #18204d;
+    --galaxy-edge: #05060b;
+    --star: rgb(255 255 255 / 0.9);
+    --star-dim: rgb(214 228 255 / 0.55);
+
+    --background: #f0f4fa;
+    --foreground: #191b23;
+    --heading: var(--brand-indigo);
+    --card: #ffffff;
+    --card-foreground: #191b23;
+    --popover: #ffffff;
+    --popover-foreground: #191b23;
+    --primary: var(--brand-violet);
+    --primary-foreground: #ffffff;
+    --secondary: #e8eef8;
+    --secondary-foreground: var(--brand-indigo);
+    --muted: #e8eef8;
+    --muted-foreground: #5c5e68;
+    --accent: #e8eef8;
+    --accent-foreground: #191b23;
+    --destructive: #ba1a1a;
+    --destructive-foreground: #ba1a1a;
+    --border: #d5dce8;
+    --input: #b7c2d6;
+    --ring: var(--brand-violet);
+    --chart-1: var(--brand-violet);
+    --chart-2: var(--brand-sky);
+    --chart-3: var(--brand-cornflower);
+    --chart-4: var(--brand-periwinkle);
+    --chart-5: var(--brand-indigo);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #191b23;
+    --sidebar-primary: var(--brand-violet);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e8eef8;
+    --sidebar-accent-foreground: #191b23;
+    --sidebar-border: #d5dce8;
+    --sidebar-ring: var(--brand-violet);
+
+    /* Status badges: a soft background and a text colour, 6:1 contrast or more. */
+    --status-neutral: #e7eaf2;
+    --status-neutral-foreground: #454650;
+    --status-warning: #fef3c7;
+    --status-warning-foreground: #92400e;
+    --status-success: #e6f6f4;
+    --status-success-foreground: #115e59;
+    --status-danger: #ffdad6;
+    --status-danger-foreground: #93000a;
+    --status-info: #e4f3ff;
+    --status-info-foreground: #004c6b;
+    --status-brand: #f2e9fc;
+    --status-brand-foreground: #460085;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: var(--brand-navy);
+    --foreground: #e1e1ed;
+    --heading: #e1e1ed;
+    --card: #171a24;
+    --card-foreground: #e1e1ed;
+    --popover: #171a24;
+    --popover-foreground: #e1e1ed;
+    --primary: var(--brand-violet);
+    --primary-foreground: #ffffff;
+    --secondary: #1d212e;
+    --secondary-foreground: #e1e1ed;
+    --muted: #1d212e;
+    --muted-foreground: #9ba0b0;
+    --accent: #232838;
+    --accent-foreground: #e1e1ed;
+    --destructive: #b91c1c;
+    --destructive-foreground: #f87171;
+    --border: #262b3b;
+    --input: #3a4158;
+    --ring: #a77be6;
+    --sidebar: #171a24;
+    --sidebar-foreground: #e1e1ed;
+    --sidebar-primary: var(--brand-violet);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #232838;
+    --sidebar-accent-foreground: #e1e1ed;
+    --sidebar-border: #262b3b;
+    --sidebar-ring: #a77be6;
+
+    /* Status badges: a soft background and a text colour, 6:1 contrast or more. */
+    --status-neutral: #252938;
+    --status-neutral-foreground: #c5c6d1;
+    --status-warning: #2d2212;
+    --status-warning-foreground: #fde68a;
+    --status-success: #112d2b;
+    --status-success-foreground: #99f6e4;
+    --status-danger: #3b181c;
+    --status-danger-foreground: #fecaca;
+    --status-info: #112b3c;
+    --status-info-foreground: #c6e7ff;
+    --status-brand: #2e1c47;
+    --status-brand-foreground: #eedbff;
+}
+
+/* Main buttons: blue-to-purple gradient that flows while the action is running. */
+@utility btn-brand {
+    background-image: linear-gradient(
+        90deg,
+        var(--brand-cornflower),
+        var(--brand-violet),
+        var(--brand-cornflower)
+    );
+    background-size: 200% 100%;
+
+    &[data-loading] {
+        animation: brand-flow 1.2s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &[data-loading] {
+            animation: none;
+        }
+    }
+}
+
+@keyframes brand-flow {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* ---------- Home page: galaxy background and floating logo ---------- */
+
+/* Gradient text for the brand name. */
+@utility text-brand-gradient {
+    background-image: linear-gradient(
+        90deg,
+        var(--brand-sky),
+        var(--brand-periwinkle),
+        var(--brand-violet)
+    );
+    background-clip: text;
+    color: transparent;
+}
+
+@layer components {
+    .galaxy {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        background: radial-gradient(
+            ellipse at 50% 45%,
+            var(--galaxy-core) 0%,
+            var(--brand-navy) 55%,
+            var(--galaxy-edge) 100%
+        );
+    }
+
+    /* Coloured clouds that drift and fade in and out. */
+    .galaxy-nebula {
+        position: absolute;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 9999px;
+        background: radial-gradient(
+            circle,
+            color-mix(in oklab, var(--nebula) 55%, transparent) 0%,
+            color-mix(in oklab, var(--nebula) 18%, transparent) 40%,
+            transparent 68%
+        );
+        will-change: transform, opacity;
+        animation:
+            nebula-drift var(--drift, 40s) ease-in-out infinite alternate,
+            nebula-pulse var(--pulse, 12s) ease-in-out infinite alternate;
+    }
+    .galaxy-nebula-sky {
+        --nebula: var(--brand-sky);
+        --drift: 46s;
+        --pulse: 11s;
+        top: -30vmax;
+        left: -25vmax;
+    }
+    .galaxy-nebula-violet {
+        --nebula: var(--brand-violet);
+        --drift: 38s;
+        --pulse: 14s;
+        right: -30vmax;
+        bottom: -35vmax;
+        animation-direction: alternate-reverse;
+    }
+    .galaxy-nebula-indigo {
+        --nebula: var(--brand-cornflower);
+        --drift: 52s;
+        --pulse: 9s;
+        top: 10vmax;
+        right: -20vmax;
+        width: 55vmax;
+        height: 55vmax;
+    }
+    .galaxy-nebula-purple {
+        --nebula: var(--brand-purple);
+        --drift: 60s;
+        --pulse: 16s;
+        bottom: -25vmax;
+        left: -15vmax;
+        width: 50vmax;
+        height: 50vmax;
+        animation-direction: alternate-reverse;
+    }
+
+    /* Star field and the faint galactic band turn slowly around the centre. */
+    .galaxy-spin {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 130vmax;
+        height: 130vmax;
+        margin: -65vmax 0 0 -65vmax;
+        animation: galaxy-spin 360s linear infinite;
+        will-change: transform;
+    }
+    .galaxy-band {
+        position: absolute;
+        inset: 30% -10%;
+        border-radius: 9999px;
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in oklab, var(--brand-periwinkle) 22%, transparent) 0%,
+            color-mix(in oklab, var(--brand-violet) 10%, transparent) 35%,
+            transparent 70%
+        );
+        transform: rotate(-24deg);
+    }
+    .galaxy-stars,
+    .galaxy-stars-far {
+        position: absolute;
+        inset: 0;
+        background-repeat: repeat;
+    }
+    .galaxy-stars {
+        background-image:
+            radial-gradient(1.5px 1.5px at 20px 30px, var(--star), transparent),
+            radial-gradient(1px 1px at 90px 140px, var(--star), transparent),
+            radial-gradient(
+                1.5px 1.5px at 160px 60px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(1px 1px at 230px 210px, var(--star), transparent),
+            radial-gradient(2px 2px at 280px 110px, var(--star), transparent),
+            radial-gradient(1px 1px at 60px 250px, var(--star), transparent);
+        background-size: 320px 320px;
+        animation: star-twinkle 5s ease-in-out infinite alternate;
+    }
+    .galaxy-stars-far {
+        background-image:
+            radial-gradient(1px 1px at 40px 80px, var(--star-dim), transparent),
+            radial-gradient(
+                1px 1px at 130px 20px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 210px 170px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 330px 260px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 400px 90px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 470px 330px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 90px 400px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                1px 1px at 280px 450px,
+                var(--star-dim),
+                transparent
+            );
+        background-size: 500px 500px;
+        animation: star-twinkle 8s ease-in-out infinite alternate-reverse;
+    }
+
+    /* The logo floats; on mouse hover it tilts towards the pointer and glows. */
+    .floating-logo {
+        --tilt-x: 0deg;
+        --tilt-y: 0deg;
+        position: relative;
+        perspective: 900px;
+    }
+    .floating-logo-bob {
+        animation: logo-float 6s ease-in-out infinite;
+    }
+    .floating-logo-tilt {
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1);
+        transition:
+            transform 300ms cubic-bezier(0.2, 0, 0, 1),
+            filter 300ms ease-out;
+        filter: drop-shadow(
+            0 0 28px color-mix(in oklab, var(--brand-sky) 35%, transparent)
+        );
+        transform-style: preserve-3d;
+    }
+    .floating-logo:hover .floating-logo-tilt {
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.06);
+        transition-duration: 120ms, 300ms;
+        filter: drop-shadow(
+                0 0 36px color-mix(in oklab, var(--brand-sky) 55%, transparent)
+            )
+            drop-shadow(
+                0 0 64px
+                    color-mix(in oklab, var(--brand-violet) 45%, transparent)
+            );
+    }
+    .floating-logo-glow {
+        position: absolute;
+        left: 15%;
+        right: 15%;
+        bottom: -1.5rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: radial-gradient(
+            ellipse at center,
+            color-mix(in oklab, var(--brand-sky) 70%, transparent) 0%,
+            transparent 70%
+        );
+        animation: logo-glow 6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .galaxy-nebula,
+        .galaxy-spin,
+        .galaxy-stars,
+        .galaxy-stars-far,
+        .floating-logo-bob,
+        .floating-logo-glow {
+            animation: none;
+        }
+        .floating-logo-tilt {
+            transition: none;
+        }
+    }
+}
+
+@keyframes nebula-drift {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate(8vmax, 5vmax) rotate(25deg) scale(1.15);
+    }
+    100% {
+        transform: translate(-6vmax, 10vmax) rotate(50deg) scale(0.95);
+    }
+}
+
+@keyframes nebula-pulse {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 0.95;
+    }
+}
+
+@keyframes galaxy-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes star-twinkle {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes logo-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes logo-glow {
+    0%,
+    100% {
+        opacity: 0.9;
+        transform: scaleX(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scaleX(0.8);
+    }
 }
 
 @layer base {
