@@ -100,7 +100,7 @@ export default function ManageTwoFactor(props: Props) {
                                 onSuccess={() => setShowSetupModal(true)}
                             >
                                 {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
+                                    <Button type="submit" loading={processing}>
                                         Enable 2FA
                                     </Button>
                                 )}
