@@ -22,10 +22,11 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
+      // An icon tightens the padding. While loading, the icon sits inside the hidden label.
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-md px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
+        default: "h-9 px-4 py-2 has-[>svg,>[data-label]>svg]:px-3",
+        sm: "h-8 rounded-md px-3 has-[>svg,>[data-label]>svg]:px-2.5",
+        lg: "h-10 rounded-md px-6 has-[>svg,>[data-label]>svg]:px-4",
         icon: "size-9",
       },
     },
@@ -65,10 +66,16 @@ function Button({
     >
       {showLoading ? (
         <>
-          <span className="invisible inline-flex items-center gap-2">
+          <span
+            data-label=""
+            className="invisible inline-flex items-center gap-2"
+          >
             {children}
           </span>
-          <Spinner className="absolute" />
+          {/* Wrapped, so the spinner does not count as an icon and shrink the padding. */}
+          <span className="absolute">
+            <Spinner />
+          </span>
         </>
       ) : (
         children
