@@ -2,5 +2,7 @@
 export const clientUrls = {
     index: '/clients',
     create: '/clients/create',
+    store: '/clients',
     edit: (id: number) => `/clients/${id}/edit`,
+    update: (id: number) => `/clients/${id}`,
 };
