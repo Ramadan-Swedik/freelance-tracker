@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +26,17 @@ class Project extends Model
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
+
+    /**
+     * Scope a query to projects belonging to clients owned by the given freelancer.
+     *
+     * @param  Builder<Project>  $query
+     */
+    #[Scope]
+    protected function forUser(Builder $query, User $user): void
+    {
+        $query->whereRelation('client', 'user_id', $user->id);
+    }
 
     /**
      * Get the client that owns this project.

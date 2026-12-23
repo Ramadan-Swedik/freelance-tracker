@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\InvoiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +25,17 @@ class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory;
+
+    /**
+     * Scope a query to invoices belonging to projects of clients owned by the given freelancer.
+     *
+     * @param  Builder<Invoice>  $query
+     */
+    #[Scope]
+    protected function forUser(Builder $query, User $user): void
+    {
+        $query->whereRelation('project.client', 'user_id', $user->id);
+    }
 
     /**
      * Get the project that owns this invoice.
