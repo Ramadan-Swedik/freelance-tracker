@@ -5,4 +5,5 @@ export const clientUrls = {
     store: '/clients',
     edit: (id: number) => `/clients/${id}/edit`,
     update: (id: number) => `/clients/${id}`,
+    destroy: (id: number) => `/clients/${id}`,
 };

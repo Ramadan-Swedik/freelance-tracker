@@ -42,7 +42,7 @@ function render(data: ClientListItem[], total: number, search = '') {
 }
 
 describe('clients list', () => {
-    it('shows a client with an edit link that names them', () => {
+    it('shows a client with edit and delete buttons that name them', () => {
         const html = render([client], 1);
 
         expect(html).toContain('Al-Madar Digital');
@@ -51,6 +51,7 @@ describe('clients list', () => {
         expect(html).toMatch(
             /href="\/clients\/7\/edit" aria-label="Edit Al-Madar Digital"/,
         );
+        expect(html).toContain('aria-label="Delete Al-Madar Digital"');
     });
 
     it('shows page buttons only when there is more than one page', () => {

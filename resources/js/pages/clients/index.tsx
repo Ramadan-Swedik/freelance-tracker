@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Pencil, Plus, SearchX, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { DeleteButton } from '@/components/delete-button';
 import { ListPagination } from '@/components/list-pagination';
 import { LoadError } from '@/components/load-error';
 import { SearchField } from '@/components/search-field';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { clientUrls } from '@/lib/client-urls';
+import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { cn } from '@/lib/utils';
 import type { ClientListItem, ClientsIndexProps } from '@/types';
 
@@ -40,6 +42,14 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
     const { loading, failed, visit, visitAfterPause, retry } = useListVisit();
     const isNewFreelancer = clients.total === 0 && filters.search === '';
 
+    const heading = useRef<HTMLHeadingElement>(null);
+
+    // The server answers a delete with the full list, and the deleted row's button is gone.
+    function afterDelete() {
+        setSearch('');
+        heading.current?.focus();
+    }
+
     function clearSearch() {
         setSearch('');
         visit(clientUrls.index, { replace: true });
@@ -50,7 +60,11 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
             <Head title="Clients" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                    <h1 className="text-xl font-semibold tracking-tight text-heading">
+                    <h1
+                        ref={heading}
+                        tabIndex={-1}
+                        className="text-xl font-semibold tracking-tight text-heading outline-none"
+                    >
                         Clients
                     </h1>
                     {!isNewFreelancer && <NewClientButton label="New client" />}
@@ -99,8 +113,14 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
                             />
                         ) : (
                             <>
-                                <ClientsTable clients={clients.data} />
-                                <ClientCards clients={clients.data} />
+                                <ClientsTable
+                                    clients={clients.data}
+                                    onDeleted={afterDelete}
+                                />
+                                <ClientCards
+                                    clients={clients.data}
+                                    onDeleted={afterDelete}
+                                />
                                 <ListPagination
                                     page={clients}
                                     label="Clients pages"
@@ -115,8 +135,13 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
     );
 }
 
+type ClientRowsProps = {
+    clients: ClientListItem[];
+    onDeleted: () => void;
+};
+
 /** From 768px up. */
-function ClientsTable({ clients }: { clients: ClientListItem[] }) {
+function ClientsTable({ clients, onDeleted }: ClientRowsProps) {
     return (
         <Card className="hidden overflow-hidden py-0 md:block">
             <Table>
@@ -154,7 +179,10 @@ function ClientsTable({ clients }: { clients: ClientListItem[] }) {
                                 {client.projects_count}
                             </TableCell>
                             <TableCell className="px-4 py-3 text-right">
-                                <EditButton client={client} />
+                                <RowActions
+                                    client={client}
+                                    onDeleted={onDeleted}
+                                />
                             </TableCell>
                         </TableRow>
                     ))}
@@ -165,7 +193,7 @@ function ClientsTable({ clients }: { clients: ClientListItem[] }) {
 }
 
 /** Below 768px, where a table would scroll sideways. */
-function ClientCards({ clients }: { clients: ClientListItem[] }) {
+function ClientCards({ clients, onDeleted }: ClientRowsProps) {
     return (
         <ul className="flex flex-col gap-3 md:hidden">
             {clients.map((client) => (
@@ -185,12 +213,10 @@ function ClientCards({ clients }: { clients: ClientListItem[] }) {
                                 <p className="tabular-nums">{client.phone}</p>
                             )}
                             <p className="text-muted-foreground">
-                                {client.projects_count === 1
-                                    ? '1 project'
-                                    : `${client.projects_count} projects`}
+                                {countOf(client.projects_count, 'project')}
                             </p>
                         </div>
-                        <EditButton client={client} />
+                        <RowActions client={client} onDeleted={onDeleted} />
                     </Card>
                 </li>
             ))}
@@ -209,16 +235,33 @@ function OrNone({ value }: { value: string | null }) {
     );
 }
 
-function EditButton({ client }: { client: ClientListItem }) {
+function RowActions({
+    client,
+    onDeleted,
+}: {
+    client: ClientListItem;
+    onDeleted: () => void;
+}) {
     return (
-        <Button asChild variant="outline" size="icon">
-            <Link
-                href={clientUrls.edit(client.id)}
-                aria-label={`Edit ${client.name}`}
-            >
-                <Pencil aria-hidden="true" />
-            </Link>
-        </Button>
+        <div className="flex justify-end gap-2">
+            <Button asChild variant="outline" size="icon">
+                <Link
+                    href={clientUrls.edit(client.id)}
+                    aria-label={`Edit ${client.name}`}
+                >
+                    <Pencil aria-hidden="true" />
+                </Link>
+            </Button>
+            <DeleteButton
+                name={client.name}
+                warning={deleteWarning({
+                    project: client.projects_count,
+                    invoice: client.invoices_count,
+                })}
+                url={clientUrls.destroy(client.id)}
+                onDeleted={onDeleted}
+            />
+        </div>
     );
 }
 
