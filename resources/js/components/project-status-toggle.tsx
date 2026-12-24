@@ -2,7 +2,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { STATUS_STYLES, StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useStatusChange } from '@/hooks/use-status-change';
-import { projectUrls } from '@/lib/project-urls';
+import { status } from '@/routes/projects';
 import type { ProjectListItem, ProjectStatus } from '@/types';
 
 const OTHER: Record<ProjectStatus, ProjectStatus> = {
@@ -20,7 +20,7 @@ export function ProjectStatusToggle({
 }) {
     const { saving, button, change } = useStatusChange<ProjectStatus>({
         name: project.title,
-        url: projectUrls.status(project.id),
+        url: status.url(project.id),
         onChanged,
     });
     const next = OTHER[project.status];

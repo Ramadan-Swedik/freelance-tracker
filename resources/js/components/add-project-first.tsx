@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { FolderKanban, Plus } from 'lucide-react';
 import { ListEmpty } from '@/components/list-empty';
 import { Button } from '@/components/ui/button';
-import { projectUrls } from '@/lib/project-urls';
+import { create } from '@/routes/projects';
 
 /** Shown on the invoices pages while there are no projects: every invoice belongs to one. */
 export function AddProjectFirst() {
@@ -13,7 +13,7 @@ export function AddProjectFirst() {
             description="Every invoice belongs to a project, and you have no projects yet."
         >
             <Button asChild>
-                <Link href={projectUrls.create}>
+                <Link href={create.url()}>
                     <Plus aria-hidden="true" />
                     Add your first project
                 </Link>

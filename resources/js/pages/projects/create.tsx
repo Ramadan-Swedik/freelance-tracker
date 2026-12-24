@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { AddClientFirst } from '@/components/add-client-first';
 import { ProjectForm } from '@/components/project-form';
-import { projectUrls } from '@/lib/project-urls';
+import { create, index } from '@/routes/projects';
 import type { ProjectsCreateProps } from '@/types';
 
 export default function ProjectsCreate({ clients }: ProjectsCreateProps) {
@@ -24,7 +24,7 @@ export default function ProjectsCreate({ clients }: ProjectsCreateProps) {
 
 ProjectsCreate.layout = {
     breadcrumbs: [
-        { title: 'Projects', href: projectUrls.index },
-        { title: 'New project', href: projectUrls.create },
+        { title: 'Projects', href: index() },
+        { title: 'New project', href: create() },
     ],
 };

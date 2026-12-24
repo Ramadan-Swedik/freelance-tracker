@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { projectUrls } from '@/lib/project-urls';
+import { create, destroy, edit, index } from '@/routes/projects';
 import type { ProjectListItem, ProjectsIndexProps } from '@/types';
 
 type Filters = ProjectsIndexProps['filters'];
@@ -45,7 +45,7 @@ function listUrl({ search, client_id, status }: Filters) {
         query.set('status', status);
     }
 
-    return query.size ? `${projectUrls.index}?${query}` : projectUrls.index;
+    return query.size ? `${index.url()}?${query}` : index.url();
 }
 
 export default function ProjectsIndex({
@@ -60,8 +60,8 @@ export default function ProjectsIndex({
     const heading = useRef<HTMLHeadingElement>(null);
 
     const hasNoProjects =
-        projects.total === 0 && listUrl(applied) === projectUrls.index;
-    const isFiltering = listUrl(filters) !== projectUrls.index;
+        projects.total === 0 && listUrl(applied) === index.url();
+    const isFiltering = listUrl(filters) !== index.url();
 
     function filterBy(change: Partial<Filters>) {
         const next = { ...filters, ...change };
@@ -154,7 +154,7 @@ export default function ProjectsIndex({
                             icon={SearchX}
                             title="No projects found"
                             description={
-                                listUrl(applied) === projectUrls.index
+                                listUrl(applied) === index.url()
                                     ? 'There are no projects on this page.'
                                     : 'No project matches this search and these filters.'
                             }
@@ -292,8 +292,8 @@ function ProjectActions({
     return (
         <RowActions
             name={project.title}
-            editUrl={projectUrls.edit(project.id)}
-            deleteUrl={projectUrls.destroy(project.id)}
+            editUrl={edit.url(project.id)}
+            deleteUrl={destroy.url(project.id)}
             warning={deleteWarning({ invoice: project.invoices_count })}
             onDeleted={onDeleted}
         />
@@ -303,7 +303,7 @@ function ProjectActions({
 function NewProjectButton({ label }: { label: string }) {
     return (
         <Button asChild>
-            <Link href={projectUrls.create}>
+            <Link href={create.url()}>
                 <Plus aria-hidden="true" />
                 {label}
             </Link>
@@ -326,5 +326,5 @@ function NoProjectsYet({ hasClients }: { hasClients: boolean }) {
 }
 
 ProjectsIndex.layout = {
-    breadcrumbs: [{ title: 'Projects', href: projectUrls.index }],
+    breadcrumbs: [{ title: 'Projects', href: index() }],
 };
