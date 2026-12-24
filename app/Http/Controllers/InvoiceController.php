@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceStatusRequest;
+use App\Models\Invoice;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class InvoiceController extends Controller
+{
+    /**
+     * Display a paginated list of the authenticated freelancer's invoices.
+     */
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Invoice::class);
+
+        /** @var User $user */
+        $user = $request->user();
+        $search = trim($request->string('search')->toString());
+
+        $projectIdParam = $request->query('project_id');
+        $projectId = is_numeric($projectIdParam) && (int) $projectIdParam > 0 ? (int) $projectIdParam : null;
+
+        $statusParam = $request->string('status')->toString();
+        $status = in_array($statusParam, ['draft', 'pending', 'paid', 'overdue'], true) ? $statusParam : null;
+
+        $baseQuery = Invoice::query()->forUser($user);
+
+        if ($projectId !== null) {
+            $baseQuery->where('invoices.project_id', $projectId);
+        }
+
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $invoiceIdSearch = preg_match('/^(?:inv-?)?(\d+)$/i', $search, $matches) === 1
+                ? (int) $matches[1]
+                : null;
+
+            $baseQuery->where(
+                /** @param Builder<Invoice> $searchQuery */
+                function (Builder $searchQuery) use ($like, $invoiceIdSearch): void {
+                    $searchQuery
+                        ->whereRelation('project', 'title', 'like', $like)
+                        ->orWhereRelation('project.client', 'name', 'like', $like);
+
+                    if ($invoiceIdSearch !== null) {
+                        $searchQuery->orWhere('invoices.id', $invoiceIdSearch);
+                    }
+                }
+            );
+        }
+
+        $countsByStatus = (clone $baseQuery)
+            ->selectRaw('status, count(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status')
+            ->all();
+
+        $draftCount = isset($countsByStatus['draft']) ? (int) $countsByStatus['draft'] : 0;
+        $pendingCount = isset($countsByStatus['pending']) ? (int) $countsByStatus['pending'] : 0;
+        $paidCount = isset($countsByStatus['paid']) ? (int) $countsByStatus['paid'] : 0;
+        $overdueCount = isset($countsByStatus['overdue']) ? (int) $countsByStatus['overdue'] : 0;
+
+        $invoicesQuery = (clone $baseQuery)
+            ->with(['project:id,client_id,title', 'project.client:id,name']);
+
+        if ($status !== null) {
+            $invoicesQuery->where('invoices.status', $status);
+        }
+
+        $invoices = $invoicesQuery
+            ->latest()
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('invoices/index', [
+            'invoices' => $invoices,
+            'filters' => [
+                'search' => $search,
+                'project_id' => $projectId,
+                'status' => $status,
+            ],
+            'statusCounts' => [
+                'all' => $draftCount + $pendingCount + $paidCount + $overdueCount,
+                'draft' => $draftCount,
+                'pending' => $pendingCount,
+                'paid' => $paidCount,
+                'overdue' => $overdueCount,
+            ],
+            'projects' => $this->projectOptionsFor($user),
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new invoice.
+     */
+    public function create(Request $request): Response
+    {
+        Gate::authorize('create', Invoice::class);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        return Inertia::render('invoices/create', [
+            'projects' => $this->projectOptionsFor($user),
+        ]);
+    }
+
+    /**
+     * Store a newly created invoice for the authenticated freelancer.
+     */
+    public function store(StoreInvoiceRequest $request): RedirectResponse
+    {
+        Invoice::query()->create($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invoice added.')]);
+
+        return to_route('invoices.index');
+    }
+
+    /**
+     * Show the form for editing the specified invoice.
+     */
+    public function edit(Request $request, Invoice $invoice): Response
+    {
+        Gate::authorize('update', $invoice);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        return Inertia::render('invoices/edit', [
+            'invoice' => $invoice,
+            'projects' => $this->projectOptionsFor($user),
+        ]);
+    }
+
+    /**
+     * Update the specified invoice.
+     */
+    public function update(UpdateInvoiceRequest $request, Invoice $invoice): RedirectResponse
+    {
+        $invoice->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invoice updated.')]);
+
+        return to_route('invoices.index');
+    }
+
+    /**
+     * Update only the status of the specified invoice.
+     */
+    public function updateStatus(UpdateInvoiceStatusRequest $request, Invoice $invoice): RedirectResponse
+    {
+        $invoice->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invoice status updated.')]);
+
+        return back();
+    }
+
+    /**
+     * Remove the specified invoice.
+     */
+    public function destroy(Invoice $invoice): RedirectResponse
+    {
+        Gate::authorize('delete', $invoice);
+
+        $invoice->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invoice deleted.')]);
+
+        return to_route('invoices.index');
+    }
+
+    /**
+     * Get the freelancer's projects ordered by title for select pickers and filters.
+     *
+     * @return Collection<int, Project>
+     */
+    private function projectOptionsFor(User $user): Collection
+    {
+        return Project::query()
+            ->forUser($user)
+            ->with('client:id,name')
+            ->orderBy('title')
+            ->get(['id', 'client_id', 'title']);
+    }
+}
