@@ -111,6 +111,35 @@ class ClientControllerTest extends TestCase
             );
     }
 
+    public function test_index_search_matches_client_email_containing_an_underscore(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $matchingClient = Client::factory()->for($user)->create([
+            'name' => 'Underscore Client',
+            'email' => 'under_score@example.com',
+        ]);
+        Client::factory()->for($user)->create([
+            'name' => 'Other Client',
+            'email' => 'regular@example.com',
+        ]);
+        Client::factory()->for($otherUser)->create([
+            'name' => 'Another Freelancer Client',
+            'email' => 'under_score@example.com',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => 'under_score@example.com']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index', shouldExist: false)
+                ->where('filters.search', 'under_score@example.com')
+                ->has('clients.data', 1)
+                ->where('clients.data.0.id', $matchingClient->id)
+            );
+    }
+
     public function test_create_and_store_work_with_full_and_nullable_fields(): void
     {
         $user = User::factory()->create();

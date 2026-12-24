@@ -31,7 +31,7 @@ class ClientController extends Controller
             ->withCount(['projects', 'invoices']);
 
         if ($search !== '') {
-            $like = '%'.addcslashes($search, '%_\\').'%';
+            $like = '%'.$search.'%';
 
             $query->where(
                 /** @param Builder<Client> $searchQuery */
