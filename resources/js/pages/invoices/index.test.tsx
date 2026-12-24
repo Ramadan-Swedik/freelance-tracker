@@ -77,6 +77,9 @@ describe('invoices list', () => {
         expect(html).toMatch(
             /<a[^>]*href="\/invoices\/41\/pdf" download=""[^>]*aria-label="Download PDF of INV-41"/,
         );
+        expect(html).toContain(
+            'aria-label="Pending. Change the status of INV-41"',
+        );
         expect(html).toContain('href="/invoices/41/edit"');
         expect(html).toContain('aria-label="Delete INV-41"');
     });

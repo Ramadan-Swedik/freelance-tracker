@@ -3,13 +3,13 @@ import { FileDown, Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddProjectFirst } from '@/components/add-project-first';
 import { FilterSelect } from '@/components/filter-select';
+import { InvoiceStatusMenu } from '@/components/invoice-status-menu';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
 import { Money } from '@/components/money';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
-import { StatusBadge } from '@/components/status-badge';
 import { StatusFilter } from '@/components/status-filter';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -78,7 +78,18 @@ export default function InvoicesIndex({
         heading.current?.focus();
     }
 
-    const rows = { invoices: invoices.data, onDeleted: afterDelete };
+    // Under "Pending", an invoice marked as paid leaves the list, and its button with it.
+    function afterStatusChange() {
+        if (applied.status) {
+            heading.current?.focus();
+        }
+    }
+
+    const rows = {
+        invoices: invoices.data,
+        onDeleted: afterDelete,
+        onStatusChanged: afterStatusChange,
+    };
 
     return (
         <>
@@ -180,10 +191,15 @@ export default function InvoicesIndex({
 type InvoiceRowsProps = {
     invoices: InvoiceListItem[];
     onDeleted: () => void;
+    onStatusChanged: () => void;
 };
 
 /** From 1280px up: with the sidebar open, these columns need that much. */
-function InvoicesTable({ invoices, onDeleted }: InvoiceRowsProps) {
+function InvoicesTable({
+    invoices,
+    onDeleted,
+    onStatusChanged,
+}: InvoiceRowsProps) {
     return (
         <Card className="hidden overflow-hidden py-0 xl:block">
             <Table>
@@ -220,8 +236,11 @@ function InvoicesTable({ invoices, onDeleted }: InvoiceRowsProps) {
                             <TableCell className="px-4 py-3">
                                 <DueDate invoice={invoice} />
                             </TableCell>
-                            <TableCell className="px-4 py-3">
-                                <StatusBadge status={invoice.status} />
+                            <TableCell className="px-1 py-3">
+                                <InvoiceStatusMenu
+                                    invoice={invoice}
+                                    onChanged={onStatusChanged}
+                                />
                             </TableCell>
                             <TableCell className="px-4 py-3">
                                 <InvoiceActions
@@ -238,18 +257,25 @@ function InvoicesTable({ invoices, onDeleted }: InvoiceRowsProps) {
 }
 
 /** Below 1280px, where a table would scroll sideways. */
-function InvoiceCards({ invoices, onDeleted }: InvoiceRowsProps) {
+function InvoiceCards({
+    invoices,
+    onDeleted,
+    onStatusChanged,
+}: InvoiceRowsProps) {
     return (
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:hidden">
             {invoices.map((invoice) => (
                 <li key={invoice.id}>
                     <Card className="h-full justify-between gap-4 p-4">
                         <div className="space-y-3 text-sm">
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="-mr-3 flex items-center justify-between gap-3">
                                 <h2 className="text-base font-medium tabular-nums">
                                     {invoiceNumber(invoice.id)}
                                 </h2>
-                                <StatusBadge status={invoice.status} />
+                                <InvoiceStatusMenu
+                                    invoice={invoice}
+                                    onChanged={onStatusChanged}
+                                />
                             </div>
                             <div className="space-y-1 wrap-anywhere">
                                 <p>{invoice.project.title}</p>

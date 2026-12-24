@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { dueNote } from './invoice';
+import { dueNote, statusChoices } from './invoice';
 
 // Late in the evening: the hour must not change the number of days.
 const today = new Date(2026, 11, 17, 23, 30);
+
+describe('statusChoices', () => {
+    it('offers Overdue only for an invoice that already is', () => {
+        expect(statusChoices('overdue')).toContain('overdue');
+        expect(statusChoices('pending')).toEqual(['draft', 'pending', 'paid']);
+    });
+});
 
 describe('dueNote', () => {
     it.each([

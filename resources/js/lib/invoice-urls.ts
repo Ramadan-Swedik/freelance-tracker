@@ -4,5 +4,6 @@ export const invoiceUrls = {
     create: '/invoices/create',
     edit: (id: number) => `/invoices/${id}/edit`,
     destroy: (id: number) => `/invoices/${id}`,
+    status: (id: number) => `/invoices/${id}/status`,
     pdf: (id: number) => `/invoices/${id}/pdf`,
 };

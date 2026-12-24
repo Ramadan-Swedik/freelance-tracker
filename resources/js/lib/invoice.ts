@@ -1,5 +1,5 @@
 import { countOf } from '@/lib/delete-warning';
-import type { Invoice, ProjectOption } from '@/types';
+import type { Invoice, InvoiceStatus, ProjectOption } from '@/types';
 
 /** 41 → "INV-41". */
 export function invoiceNumber(id: number) {
@@ -9,6 +9,16 @@ export function invoiceNumber(id: number) {
 /** "Website Redesign — Al-Madar Digital": two clients can have a project with the same title. */
 export function projectLabel({ title, client }: ProjectOption) {
     return `${title} — ${client.name}`;
+}
+
+/**
+ * The statuses the user can pick. Overdue is only there when the invoice already is: the nightly
+ * job sets it when the due date has passed.
+ */
+export function statusChoices(current?: InvoiceStatus): InvoiceStatus[] {
+    return current === 'overdue'
+        ? ['draft', 'pending', 'paid', 'overdue']
+        : ['draft', 'pending', 'paid'];
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
