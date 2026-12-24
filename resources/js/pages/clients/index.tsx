@@ -1,9 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import { Plus, SearchX, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
-import { LoadError } from '@/components/load-error';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,6 @@ import {
 import { useListVisit } from '@/hooks/use-list-visit';
 import { clientUrls } from '@/lib/client-urls';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { cn } from '@/lib/utils';
 import type { ClientListItem, ClientsIndexProps } from '@/types';
 
 function searchUrl(search: string) {
@@ -79,50 +78,38 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
                     />
                 )}
 
-                <p role="status" className="sr-only">
-                    {!loading && !failed && `${clients.total} clients found`}
-                </p>
-
-                {failed ? (
-                    <LoadError
-                        what="clients"
-                        retrying={loading}
-                        onRetry={retry}
-                    />
-                ) : (
-                    <div
-                        aria-busy={loading}
-                        className={cn(
-                            'flex flex-col gap-4 transition-opacity',
-                            loading && 'opacity-60',
-                        )}
-                    >
-                        {isNewFreelancer ? (
-                            <NoClientsYet />
-                        ) : clients.data.length === 0 ? (
-                            <NothingFound
-                                search={filters.search}
-                                onClear={clearSearch}
+                <ListBody
+                    what="clients"
+                    found={countOf(clients.total, 'client')}
+                    loading={loading}
+                    failed={failed}
+                    onRetry={retry}
+                >
+                    {isNewFreelancer ? (
+                        <NoClientsYet />
+                    ) : clients.data.length === 0 ? (
+                        <NothingFound
+                            search={filters.search}
+                            onClear={clearSearch}
+                        />
+                    ) : (
+                        <>
+                            <ClientsTable
+                                clients={clients.data}
+                                onDeleted={afterDelete}
                             />
-                        ) : (
-                            <>
-                                <ClientsTable
-                                    clients={clients.data}
-                                    onDeleted={afterDelete}
-                                />
-                                <ClientCards
-                                    clients={clients.data}
-                                    onDeleted={afterDelete}
-                                />
-                                <ListPagination
-                                    page={clients}
-                                    label="Clients pages"
-                                    onVisit={visit}
-                                />
-                            </>
-                        )}
-                    </div>
-                )}
+                            <ClientCards
+                                clients={clients.data}
+                                onDeleted={afterDelete}
+                            />
+                            <ListPagination
+                                page={clients}
+                                label="Clients pages"
+                                onVisit={visit}
+                            />
+                        </>
+                    )}
+                </ListBody>
             </div>
         </>
     );

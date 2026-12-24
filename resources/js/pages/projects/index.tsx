@@ -3,9 +3,9 @@ import { FolderKanban, Plus, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddClientFirst } from '@/components/add-client-first';
 import { FilterSelect } from '@/components/filter-select';
+import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
-import { LoadError } from '@/components/load-error';
 import { ProjectStatusToggle } from '@/components/project-status-toggle';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
@@ -23,7 +23,6 @@ import {
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { projectUrls } from '@/lib/project-urls';
-import { cn } from '@/lib/utils';
 import type { ProjectListItem, ProjectsIndexProps } from '@/types';
 
 type Filters = ProjectsIndexProps['filters'];
@@ -141,58 +140,44 @@ export default function ProjectsIndex({
                     </div>
                 )}
 
-                <p role="status" className="sr-only">
-                    {!loading &&
-                        !failed &&
-                        `${countOf(projects.total, 'project')} found`}
-                </p>
-
-                {failed ? (
-                    <LoadError
-                        what="projects"
-                        retrying={loading}
-                        onRetry={retry}
-                    />
-                ) : (
-                    <div
-                        aria-busy={loading}
-                        className={cn(
-                            'flex flex-col gap-4 transition-opacity',
-                            loading && 'opacity-60',
-                        )}
-                    >
-                        {hasNoProjects ? (
-                            <NoProjectsYet hasClients={clients.length > 0} />
-                        ) : projects.data.length === 0 ? (
-                            <ListEmpty
-                                icon={SearchX}
-                                title="No projects found"
-                                description={
-                                    listUrl(applied) === projectUrls.index
-                                        ? 'There are no projects on this page.'
-                                        : 'No project matches this search and these filters.'
-                                }
+                <ListBody
+                    what="projects"
+                    found={countOf(projects.total, 'project')}
+                    loading={loading}
+                    failed={failed}
+                    onRetry={retry}
+                >
+                    {hasNoProjects ? (
+                        <NoProjectsYet hasClients={clients.length > 0} />
+                    ) : projects.data.length === 0 ? (
+                        <ListEmpty
+                            icon={SearchX}
+                            title="No projects found"
+                            description={
+                                listUrl(applied) === projectUrls.index
+                                    ? 'There are no projects on this page.'
+                                    : 'No project matches this search and these filters.'
+                            }
+                        >
+                            <Button
+                                variant="outline"
+                                onClick={() => filterBy(NO_FILTERS)}
                             >
-                                <Button
-                                    variant="outline"
-                                    onClick={() => filterBy(NO_FILTERS)}
-                                >
-                                    Show all projects
-                                </Button>
-                            </ListEmpty>
-                        ) : (
-                            <>
-                                <ProjectsTable {...rows} />
-                                <ProjectCards {...rows} />
-                                <ListPagination
-                                    page={projects}
-                                    label="Projects pages"
-                                    onVisit={visit}
-                                />
-                            </>
-                        )}
-                    </div>
-                )}
+                                Show all projects
+                            </Button>
+                        </ListEmpty>
+                    ) : (
+                        <>
+                            <ProjectsTable {...rows} />
+                            <ProjectCards {...rows} />
+                            <ListPagination
+                                page={projects}
+                                label="Projects pages"
+                                onVisit={visit}
+                            />
+                        </>
+                    )}
+                </ListBody>
             </div>
         </>
     );
