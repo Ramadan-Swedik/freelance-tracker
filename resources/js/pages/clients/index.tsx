@@ -83,7 +83,9 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
                 )}
 
                 <p role="status" className="sr-only">
-                    {!loading && !failed && `${clients.total} clients found`}
+                    {!loading &&
+                        !failed &&
+                        `${countOf(clients.total, 'client')} found`}
                 </p>
 
                 {failed ? (
