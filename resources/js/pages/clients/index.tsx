@@ -1,20 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, SearchX, Users } from 'lucide-react';
+import { Plus, SearchX, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { DeleteButton } from '@/components/delete-button';
+import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
 import { LoadError } from '@/components/load-error';
+import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Empty,
-    EmptyContent,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
-} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -179,7 +172,7 @@ function ClientsTable({ clients, onDeleted }: ClientRowsProps) {
                                 {client.projects_count}
                             </TableCell>
                             <TableCell className="px-4 py-3 text-right">
-                                <RowActions
+                                <ClientActions
                                     client={client}
                                     onDeleted={onDeleted}
                                 />
@@ -216,7 +209,7 @@ function ClientCards({ clients, onDeleted }: ClientRowsProps) {
                                 {countOf(client.projects_count, 'project')}
                             </p>
                         </div>
-                        <RowActions client={client} onDeleted={onDeleted} />
+                        <ClientActions client={client} onDeleted={onDeleted} />
                     </Card>
                 </li>
             ))}
@@ -235,7 +228,7 @@ function OrNone({ value }: { value: string | null }) {
     );
 }
 
-function RowActions({
+function ClientActions({
     client,
     onDeleted,
 }: {
@@ -243,25 +236,16 @@ function RowActions({
     onDeleted: () => void;
 }) {
     return (
-        <div className="flex justify-end gap-2">
-            <Button asChild variant="outline" size="icon">
-                <Link
-                    href={clientUrls.edit(client.id)}
-                    aria-label={`Edit ${client.name}`}
-                >
-                    <Pencil aria-hidden="true" />
-                </Link>
-            </Button>
-            <DeleteButton
-                name={client.name}
-                warning={deleteWarning({
-                    project: client.projects_count,
-                    invoice: client.invoices_count,
-                })}
-                url={clientUrls.destroy(client.id)}
-                onDeleted={onDeleted}
-            />
-        </div>
+        <RowActions
+            name={client.name}
+            editUrl={clientUrls.edit(client.id)}
+            deleteUrl={clientUrls.destroy(client.id)}
+            warning={deleteWarning({
+                project: client.projects_count,
+                invoice: client.invoices_count,
+            })}
+            onDeleted={onDeleted}
+        />
     );
 }
 
@@ -278,23 +262,13 @@ function NewClientButton({ label }: { label: string }) {
 
 function NoClientsYet() {
     return (
-        <Empty className="border">
-            <EmptyHeader>
-                <EmptyMedia variant="icon">
-                    <Users aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>
-                    <h2>No clients yet</h2>
-                </EmptyTitle>
-                <EmptyDescription>
-                    Add your first client, then create projects and invoices for
-                    them.
-                </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-                <NewClientButton label="Add your first client" />
-            </EmptyContent>
-        </Empty>
+        <ListEmpty
+            icon={Users}
+            title="No clients yet"
+            description="Add your first client, then create projects and invoices for them."
+        >
+            <NewClientButton label="Add your first client" />
+        </ListEmpty>
     );
 }
 
@@ -306,26 +280,19 @@ function NothingFound({
     onClear: () => void;
 }) {
     return (
-        <Empty className="border">
-            <EmptyHeader>
-                <EmptyMedia variant="icon">
-                    <SearchX aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>
-                    <h2>No clients found</h2>
-                </EmptyTitle>
-                <EmptyDescription className="wrap-anywhere">
-                    {search
-                        ? `No name, email or phone matches “${search}”.`
-                        : 'There are no clients on this page.'}
-                </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-                <Button variant="outline" onClick={onClear}>
-                    Show all clients
-                </Button>
-            </EmptyContent>
-        </Empty>
+        <ListEmpty
+            icon={SearchX}
+            title="No clients found"
+            description={
+                search
+                    ? `No name, email or phone matches “${search}”.`
+                    : 'There are no clients on this page.'
+            }
+        >
+            <Button variant="outline" onClick={onClear}>
+                Show all clients
+            </Button>
+        </ListEmpty>
     );
 }
 
