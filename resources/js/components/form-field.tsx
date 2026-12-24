@@ -14,14 +14,17 @@ type FieldProps = {
     /** Also the id of the control, so a form can focus the first field with an error. */
     name: string;
     label: string;
+    /** A short line of help under the control. */
+    hint?: string;
     error?: string;
     required?: boolean;
 };
 
-/** The label above a control and the error under it. */
+/** The label above a control, and the hint and the error under it. */
 function Field({
     name,
     label,
+    hint,
     error,
     required,
     children,
@@ -38,28 +41,41 @@ function Field({
                 )}
             </Label>
             {children}
+            {hint && (
+                <p
+                    id={`${name}-hint`}
+                    className="text-sm text-muted-foreground"
+                >
+                    {hint}
+                </p>
+            )}
             <InputError id={`${name}-error`} message={error} />
         </div>
     );
 }
 
-/** Ties the control to its error for screen readers, and turns its border red. */
-function controlProps({ name, error }: FieldProps) {
+/** Ties the control to its hint and error for screen readers, and turns its border red. */
+function controlProps({ name, hint, error }: FieldProps) {
+    const describedBy = [hint && `${name}-hint`, error && `${name}-error`]
+        .filter(Boolean)
+        .join(' ');
+
     return {
         id: name,
         'aria-invalid': error ? true : undefined,
-        'aria-describedby': error ? `${name}-error` : undefined,
+        'aria-describedby': describedBy || undefined,
     };
 }
 
 export function TextField({
     name,
     label,
+    hint,
     error,
     required = false,
     ...props
 }: FieldProps & Omit<React.ComponentProps<typeof Input>, 'id'>) {
-    const field = { name, label, error, required };
+    const field = { name, label, hint, error, required };
 
     return (
         <Field {...field}>
@@ -76,11 +92,12 @@ export function TextField({
 export function TextareaField({
     name,
     label,
+    hint,
     error,
     required = false,
     ...props
 }: FieldProps & Omit<React.ComponentProps<typeof Textarea>, 'id'>) {
-    const field = { name, label, error, required };
+    const field = { name, label, hint, error, required };
 
     return (
         <Field {...field}>
