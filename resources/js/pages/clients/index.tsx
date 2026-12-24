@@ -17,16 +17,12 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
-import { clientUrls } from '@/lib/client-urls';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
+import { create, destroy, edit, index } from '@/routes/clients';
 import type { ClientListItem, ClientsIndexProps } from '@/types';
 
 function searchUrl(search: string) {
-    const text = search.trim();
-
-    return text
-        ? `${clientUrls.index}?${new URLSearchParams({ search: text })}`
-        : clientUrls.index;
+    return index.url({ query: { search: search.trim() || undefined } });
 }
 
 export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
@@ -44,7 +40,7 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
 
     function clearSearch() {
         setSearch('');
-        visit(clientUrls.index, { replace: true });
+        visit(index.url(), { replace: true });
     }
 
     return (
@@ -225,8 +221,8 @@ function ClientActions({
     return (
         <RowActions
             name={client.name}
-            editUrl={clientUrls.edit(client.id)}
-            deleteUrl={clientUrls.destroy(client.id)}
+            editUrl={edit.url(client.id)}
+            deleteUrl={destroy.url(client.id)}
             warning={deleteWarning({
                 project: client.projects_count,
                 invoice: client.invoices_count,
@@ -239,7 +235,7 @@ function ClientActions({
 function NewClientButton({ label }: { label: string }) {
     return (
         <Button asChild>
-            <Link href={clientUrls.create}>
+            <Link href={create.url()}>
                 <Plus aria-hidden="true" />
                 {label}
             </Link>
@@ -284,5 +280,5 @@ function NothingFound({
 }
 
 ClientsIndex.layout = {
-    breadcrumbs: [{ title: 'Clients', href: clientUrls.index }],
+    breadcrumbs: [{ title: 'Clients', href: index() }],
 };

@@ -54,6 +54,11 @@ describe('clients list', () => {
         expect(html).toContain('aria-label="Delete Al-Madar Digital"');
     });
 
+    it('tells screen readers how many clients were found', () => {
+        expect(render([client], 1)).toContain('>1 client found<');
+        expect(render([client], 14)).toContain('>14 clients found<');
+    });
+
     it('shows page buttons only when there is more than one page', () => {
         expect(render([client], 14)).toContain('Next');
         expect(render([client], 1)).not.toContain('Next');

@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Plus, Users } from 'lucide-react';
 import { ListEmpty } from '@/components/list-empty';
 import { Button } from '@/components/ui/button';
-import { clientUrls } from '@/lib/client-urls';
+import { create } from '@/routes/clients';
 
 /** Shown on the projects pages while there are no clients: every project belongs to one. */
 export function AddClientFirst() {
@@ -13,7 +13,7 @@ export function AddClientFirst() {
             description="Every project belongs to a client, and you have no clients yet."
         >
             <Button asChild>
-                <Link href={clientUrls.create}>
+                <Link href={create.url()}>
                     <Plus aria-hidden="true" />
                     Add your first client
                 </Link>
