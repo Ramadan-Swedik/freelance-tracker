@@ -24,17 +24,13 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
-import { clientUrls } from '@/lib/client-urls';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { cn } from '@/lib/utils';
+import { create, destroy, edit, index } from '@/routes/clients';
 import type { ClientListItem, ClientsIndexProps } from '@/types';
 
 function searchUrl(search: string) {
-    const text = search.trim();
-
-    return text
-        ? `${clientUrls.index}?${new URLSearchParams({ search: text })}`
-        : clientUrls.index;
+    return index.url({ query: { search: search.trim() || undefined } });
 }
 
 export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
@@ -52,7 +48,7 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
 
     function clearSearch() {
         setSearch('');
-        visit(clientUrls.index, { replace: true });
+        visit(index.url(), { replace: true });
     }
 
     return (
@@ -246,7 +242,7 @@ function RowActions({
         <div className="flex justify-end gap-2">
             <Button asChild variant="outline" size="icon">
                 <Link
-                    href={clientUrls.edit(client.id)}
+                    href={edit.url(client.id)}
                     aria-label={`Edit ${client.name}`}
                 >
                     <Pencil aria-hidden="true" />
@@ -258,7 +254,7 @@ function RowActions({
                     project: client.projects_count,
                     invoice: client.invoices_count,
                 })}
-                url={clientUrls.destroy(client.id)}
+                url={destroy.url(client.id)}
                 onDeleted={onDeleted}
             />
         </div>
@@ -268,7 +264,7 @@ function RowActions({
 function NewClientButton({ label }: { label: string }) {
     return (
         <Button asChild>
-            <Link href={clientUrls.create}>
+            <Link href={create.url()}>
                 <Plus aria-hidden="true" />
                 {label}
             </Link>
@@ -330,5 +326,5 @@ function NothingFound({
 }
 
 ClientsIndex.layout = {
-    breadcrumbs: [{ title: 'Clients', href: clientUrls.index }],
+    breadcrumbs: [{ title: 'Clients', href: index() }],
 };

@@ -42,7 +42,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/index', shouldExist: false)
+                ->component('clients/index')
                 ->where('filters.search', '')
                 ->has('clients.data', 1)
                 ->where('clients.data.0.id', $client->id)
@@ -84,7 +84,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.index', ['search' => 'Noor']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/index', shouldExist: false)
+                ->component('clients/index')
                 ->where('filters.search', 'Noor')
                 ->has('clients.data', 1)
                 ->where('clients.data.0.id', $byName->id)
@@ -94,7 +94,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.index', ['search' => 'atlas-tech.ly']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/index', shouldExist: false)
+                ->component('clients/index')
                 ->where('filters.search', 'atlas-tech.ly')
                 ->has('clients.data', 1)
                 ->where('clients.data.0.id', $byEmail->id)
@@ -104,7 +104,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.index', ['search' => '5556789']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/index', shouldExist: false)
+                ->component('clients/index')
                 ->where('filters.search', '5556789')
                 ->has('clients.data', 1)
                 ->where('clients.data.0.id', $byPhone->id)
@@ -133,7 +133,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.index', ['search' => 'under_score@example.com']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/index', shouldExist: false)
+                ->component('clients/index')
                 ->where('filters.search', 'under_score@example.com')
                 ->has('clients.data', 1)
                 ->where('clients.data.0.id', $matchingClient->id)
@@ -148,7 +148,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/create', shouldExist: false)
+                ->component('clients/create')
             );
 
         $this->actingAs($user)
@@ -248,7 +248,7 @@ class ClientControllerTest extends TestCase
             ->get(route('clients.edit', $client))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('clients/edit', shouldExist: false)
+                ->component('clients/edit')
                 ->where('client.id', $client->id)
                 ->where('client.name', 'Old Name')
                 ->missing('client.user_id')

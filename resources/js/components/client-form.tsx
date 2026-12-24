@@ -5,7 +5,7 @@ import { TextField } from '@/components/text-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { clientUrls } from '@/lib/client-urls';
+import { index, store, update } from '@/routes/clients';
 import type { Client, ClientForm as ClientFields } from '@/types';
 
 const FIELD_ORDER = ['name', 'company', 'email', 'phone'] as const;
@@ -23,7 +23,7 @@ export function ClientForm({ client }: { client?: Client }) {
 
     return (
         <Form<ClientFields>
-            action={client ? clientUrls.update(client.id) : clientUrls.store}
+            action={client ? update.url(client.id) : store.url()}
             method={client ? 'put' : 'post'}
             // The server checks every field, so all errors show the same way: next to the field.
             noValidate
@@ -90,7 +90,7 @@ export function ClientForm({ client }: { client?: Client }) {
 
                         <div className="flex flex-wrap justify-end gap-3">
                             <Button variant="outline" asChild>
-                                <Link href={clientUrls.index}>Cancel</Link>
+                                <Link href={index.url()}>Cancel</Link>
                             </Button>
                             <Button type="submit" loading={processing}>
                                 {client ? 'Save changes' : 'Add client'}
