@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ClientForm } from '@/components/client-form';
-import { clientUrls } from '@/lib/client-urls';
+import { create, index } from '@/routes/clients';
 
 export default function ClientsCreate() {
     return (
@@ -18,7 +18,7 @@ export default function ClientsCreate() {
 
 ClientsCreate.layout = {
     breadcrumbs: [
-        { title: 'Clients', href: clientUrls.index },
-        { title: 'New client', href: clientUrls.create },
+        { title: 'Clients', href: index() },
+        { title: 'New client', href: create() },
     ],
 };

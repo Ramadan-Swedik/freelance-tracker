@@ -2,6 +2,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Paginated } from '@/types';
 
+// Not `disabled`: on the last page that would drop the keyboard focus from the Next just pressed.
+const UNAVAILABLE =
+    'aria-disabled:pointer-events-none aria-disabled:opacity-50';
+
 /** "Showing 1–10 of 14" with Previous and Next, under every paginated list. */
 export function ListPagination({
     page,
@@ -28,7 +32,8 @@ export function ListPagination({
                     <Button
                         variant="outline"
                         size="sm"
-                        disabled={!prev}
+                        aria-disabled={!prev}
+                        className={UNAVAILABLE}
                         onClick={() => prev && onVisit(prev)}
                     >
                         <ChevronLeft aria-hidden="true" />
@@ -37,7 +42,8 @@ export function ListPagination({
                     <Button
                         variant="outline"
                         size="sm"
-                        disabled={!next}
+                        aria-disabled={!next}
+                        className={UNAVAILABLE}
                         onClick={() => next && onVisit(next)}
                     >
                         Next

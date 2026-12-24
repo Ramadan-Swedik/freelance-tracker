@@ -1,6 +1,6 @@
 import { TextField } from '@/components/form-field';
 import { RecordForm } from '@/components/record-form';
-import { clientUrls } from '@/lib/client-urls';
+import { index, store, update } from '@/routes/clients';
 import type { Client, ClientForm as ClientFields } from '@/types';
 
 /** The add and edit form. With a `client` it edits that client, without one it adds a new one. */
@@ -8,9 +8,9 @@ export function ClientForm({ client }: { client?: Client }) {
     return (
         <RecordForm<ClientFields>
             what="client"
-            action={client ? clientUrls.update(client.id) : clientUrls.store}
+            action={client ? update.url(client.id) : store.url()}
             isNew={!client}
-            cancelUrl={clientUrls.index}
+            cancelUrl={index.url()}
             fieldOrder={['name', 'company', 'email', 'phone']}
         >
             {(errors) => (

@@ -18,9 +18,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { clientUrls } from '@/lib/client-urls';
 import { projectUrls } from '@/lib/project-urls';
 import { dashboard } from '@/routes';
+import { index as clientsIndex } from '@/routes/clients';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -31,7 +31,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Clients',
-        href: clientUrls.index,
+        href: clientsIndex(),
         icon: Users,
     },
     {

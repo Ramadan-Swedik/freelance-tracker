@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ClientForm } from '@/components/client-form';
-import { clientUrls } from '@/lib/client-urls';
+import { edit, index } from '@/routes/clients';
 import type { ClientsEditProps } from '@/types';
 
 export default function ClientsEdit({ client }: ClientsEditProps) {
@@ -24,7 +24,7 @@ export default function ClientsEdit({ client }: ClientsEditProps) {
 
 ClientsEdit.layout = ({ client }: ClientsEditProps) => ({
     breadcrumbs: [
-        { title: 'Clients', href: clientUrls.index },
-        { title: 'Edit client', href: clientUrls.edit(client.id) },
+        { title: 'Clients', href: index() },
+        { title: 'Edit client', href: edit(client.id) },
     ],
 });
