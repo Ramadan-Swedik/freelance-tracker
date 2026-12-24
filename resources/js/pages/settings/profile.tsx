@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { errorProps } from '@/lib/error-props';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 
@@ -49,9 +50,11 @@ export default function Profile() {
                                     required
                                     autoComplete="name"
                                     placeholder="Full name"
+                                    {...errorProps('name', errors.name)}
                                 />
 
                                 <InputError
+                                    id="name-error"
                                     className="mt-2"
                                     message={errors.name}
                                 />
@@ -69,9 +72,11 @@ export default function Profile() {
                                     required
                                     autoComplete="username"
                                     placeholder="Email address"
+                                    {...errorProps('email', errors.email)}
                                 />
 
                                 <InputError
+                                    id="email-error"
                                     className="mt-2"
                                     message={errors.email}
                                 />
