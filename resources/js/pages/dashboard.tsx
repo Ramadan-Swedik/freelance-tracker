@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { create } from '@/routes/clients';
 import type { DashboardProps } from '@/types';
 
 export default function Dashboard({
@@ -101,8 +102,7 @@ function NoClientsYet() {
             </EmptyHeader>
             <EmptyContent>
                 <Button asChild>
-                    {/* Becomes the generated route helper once #13 adds the clients routes. */}
-                    <Link href="/clients/create">
+                    <Link href={create.url()}>
                         <UserPlus aria-hidden="true" />
                         Add your first client
                     </Link>
