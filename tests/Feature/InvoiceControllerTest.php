@@ -359,4 +359,46 @@ class InvoiceControllerTest extends TestCase
 
         $this->assertDatabaseMissing('invoices', ['id' => $invoice->id]);
     }
+
+    public function test_store_and_update_reject_malformed_due_dates(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::factory()->for($user)->create();
+        $project = Project::factory()->for($client)->create();
+        $invoice = Invoice::factory()->pending()->for($project)->create([
+            'amount' => '300.000',
+            'due_date' => '2026-12-22',
+        ]);
+
+        foreach (['22020-02-07', '12/22/2026', '2026-12-22 15:00'] as $malformedDate) {
+            $this->actingAs($user)
+                ->post(route('invoices.store'), [
+                    'project_id' => $project->id,
+                    'amount' => '150.000',
+                    'due_date' => $malformedDate,
+                    'status' => 'draft',
+                ])
+                ->assertSessionHasErrors([
+                    'due_date' => 'Enter a valid due date.',
+                ]);
+
+            $this->actingAs($user)
+                ->put(route('invoices.update', $invoice), [
+                    'project_id' => $project->id,
+                    'amount' => '350.000',
+                    'due_date' => $malformedDate,
+                    'status' => 'pending',
+                ])
+                ->assertSessionHasErrors([
+                    'due_date' => 'Enter a valid due date.',
+                ]);
+        }
+
+        $this->assertSame(1, Invoice::query()->count());
+        $this->assertDatabaseHas('invoices', [
+            'id' => $invoice->id,
+            'amount' => '300.000',
+            'due_date' => '2026-12-22',
+        ]);
+    }
 }

@@ -51,7 +51,7 @@ class UpdateInvoiceRequest extends FormRequest
                 'max:999999999.999',
                 'regex:/^\d{1,9}(?:\.\d{1,3})?$/',
             ],
-            'due_date' => ['required', 'date'],
+            'due_date' => ['required', 'date_format:Y-m-d'],
             'status' => ['required', 'string', Rule::in(['draft', 'pending', 'paid', 'overdue'])],
         ];
     }
@@ -70,6 +70,7 @@ class UpdateInvoiceRequest extends FormRequest
             'amount.min' => 'Enter the amount as a number without commas, like 1250.500.',
             'amount.max' => 'Enter the amount as a number without commas, like 1250.500.',
             'amount.regex' => 'Enter the amount as a number without commas, like 1250.500.',
+            'due_date.date_format' => 'Enter a valid due date.',
         ];
     }
 }
