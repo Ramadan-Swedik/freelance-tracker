@@ -46,7 +46,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/index', shouldExist: false)
+                ->component('projects/index')
                 ->where('filters.search', '')
                 ->where('filters.client_id', null)
                 ->where('filters.status', null)
@@ -85,7 +85,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.index', ['search' => 'Portal']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/index', shouldExist: false)
+                ->component('projects/index')
                 ->where('filters.search', 'Portal')
                 ->where('statusCounts.all', 1)
                 ->where('statusCounts.active', 1)
@@ -98,7 +98,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.index', ['search' => 'Noor_Studio']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/index', shouldExist: false)
+                ->component('projects/index')
                 ->where('filters.search', 'Noor_Studio')
                 ->has('projects.data', 1)
                 ->where('projects.data.0.id', $activeForSecond->id)
@@ -108,7 +108,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.index', ['client_id' => $firstClient->id, 'status' => 'completed']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/index', shouldExist: false)
+                ->component('projects/index')
                 ->where('filters.client_id', $firstClient->id)
                 ->where('filters.status', 'completed')
                 ->where('statusCounts.all', 2)
@@ -131,7 +131,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/create', shouldExist: false)
+                ->component('projects/create')
                 ->has('clients', 1)
                 ->where('clients.0.id', $ownClient->id)
                 ->where('clients.0.name', 'Own Client')
@@ -199,7 +199,7 @@ class ProjectControllerTest extends TestCase
             ->get(route('projects.edit', $project))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('projects/edit', shouldExist: false)
+                ->component('projects/edit')
                 ->where('project.id', $project->id)
                 ->where('project.title', 'Initial Title')
                 ->has('clients', 2)

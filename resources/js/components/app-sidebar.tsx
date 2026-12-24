@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as projectsIndex } from '@/routes/projects';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -33,11 +34,15 @@ const mainNavItems: NavItem[] = [
         href: clientsIndex(),
         icon: Users,
     },
+    {
+        title: 'Projects',
+        href: projectsIndex(),
+        icon: FolderKanban,
+    },
 ];
 
-// These move into mainNavItems as each page and its routes are built (#21, #22).
+// This moves into mainNavItems when its page and routes are built (#22).
 const upcomingNavItems: UpcomingNavItem[] = [
-    { title: 'Projects', icon: FolderKanban },
     { title: 'Invoices', icon: ReceiptText },
 ];
 
