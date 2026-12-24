@@ -79,6 +79,16 @@ describe('invoice form', () => {
         expect(html).not.toContain('Choose a project');
     });
 
+    it('keeps the year of the due date to 4 digits', () => {
+        const html = renderToStaticMarkup(
+            <InvoicesCreate projects={projects} />,
+        );
+
+        expect(html).toMatch(
+            /<input(?=[^>]*id="due_date")[^>]*max="9999-12-31"/,
+        );
+    });
+
     it('ties the hint and the server error to the amount', () => {
         form.errors = { amount: 'Enter an amount.' };
 

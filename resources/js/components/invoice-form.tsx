@@ -57,6 +57,8 @@ export function InvoiceForm({
                         name="due_date"
                         label="Due date"
                         type="date"
+                        // Without a max, the browser lets the year grow to 6 digits while typing.
+                        max="9999-12-31"
                         required
                         defaultValue={invoice?.due_date}
                         error={errors.due_date}
