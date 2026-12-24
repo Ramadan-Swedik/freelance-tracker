@@ -2,7 +2,9 @@
 export const projectUrls = {
     index: '/projects',
     create: '/projects/create',
+    store: '/projects',
     edit: (id: number) => `/projects/${id}/edit`,
+    update: (id: number) => `/projects/${id}`,
     destroy: (id: number) => `/projects/${id}`,
     status: (id: number) => `/projects/${id}/status`,
 };

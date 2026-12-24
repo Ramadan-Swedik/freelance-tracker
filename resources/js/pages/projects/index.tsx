@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { FolderKanban, Plus, SearchX, Users } from 'lucide-react';
+import { FolderKanban, Plus, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { AddClientFirst } from '@/components/add-client-first';
 import { FilterSelect } from '@/components/filter-select';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
@@ -20,7 +21,6 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
-import { clientUrls } from '@/lib/client-urls';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { projectUrls } from '@/lib/project-urls';
 import { cn } from '@/lib/utils';
@@ -326,7 +326,6 @@ function NewProjectButton({ label }: { label: string }) {
     );
 }
 
-/** A project belongs to a client, so without clients the next step is to add one. */
 function NoProjectsYet({ hasClients }: { hasClients: boolean }) {
     return hasClients ? (
         <ListEmpty
@@ -337,18 +336,7 @@ function NoProjectsYet({ hasClients }: { hasClients: boolean }) {
             <NewProjectButton label="Add your first project" />
         </ListEmpty>
     ) : (
-        <ListEmpty
-            icon={Users}
-            title="Add a client first"
-            description="Every project belongs to a client, and you have no clients yet."
-        >
-            <Button asChild>
-                <Link href={clientUrls.create}>
-                    <Plus aria-hidden="true" />
-                    Add your first client
-                </Link>
-            </Button>
-        </ListEmpty>
+        <AddClientFirst />
     );
 }
 
