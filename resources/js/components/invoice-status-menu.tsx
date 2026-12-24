@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useStatusChange } from '@/hooks/use-status-change';
 import { invoiceNumber, statusChoices } from '@/lib/invoice';
-import { invoiceUrls } from '@/lib/invoice-urls';
+import { status as statusRoute } from '@/routes/invoices';
 import type { InvoiceListItem, InvoiceStatus } from '@/types';
 
 /** The status of an invoice, as a button that opens the statuses it can change to. */
@@ -24,7 +24,7 @@ export function InvoiceStatusMenu({
     const number = invoiceNumber(invoice.id);
     const { saving, button, change } = useStatusChange<InvoiceStatus>({
         name: number,
-        url: invoiceUrls.status(invoice.id),
+        url: statusRoute.url(invoice.id),
         onChanged,
     });
 

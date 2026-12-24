@@ -17,9 +17,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { invoiceUrls } from '@/lib/invoice-urls';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as invoicesIndex } from '@/routes/invoices';
 import { index as projectsIndex } from '@/routes/projects';
 import type { NavItem } from '@/types';
 
@@ -41,7 +41,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Invoices',
-        href: invoiceUrls.index,
+        href: invoicesIndex(),
         icon: ReceiptText,
     },
 ];

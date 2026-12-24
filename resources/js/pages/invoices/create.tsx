@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { AddProjectFirst } from '@/components/add-project-first';
 import { InvoiceForm } from '@/components/invoice-form';
-import { invoiceUrls } from '@/lib/invoice-urls';
+import { create, index } from '@/routes/invoices';
 import type { InvoicesCreateProps } from '@/types';
 
 export default function InvoicesCreate({ projects }: InvoicesCreateProps) {
@@ -24,7 +24,7 @@ export default function InvoicesCreate({ projects }: InvoicesCreateProps) {
 
 InvoicesCreate.layout = {
     breadcrumbs: [
-        { title: 'Invoices', href: invoiceUrls.index },
-        { title: 'New invoice', href: invoiceUrls.create },
+        { title: 'Invoices', href: index() },
+        { title: 'New invoice', href: create() },
     ],
 };

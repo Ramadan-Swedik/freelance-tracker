@@ -25,6 +25,7 @@ import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { dueNote, invoiceNumber, projectLabel } from '@/lib/invoice';
 import { invoiceUrls } from '@/lib/invoice-urls';
+import { create, destroy, edit, index } from '@/routes/invoices';
 import type { InvoiceListItem, InvoicesIndexProps } from '@/types';
 
 type Filters = InvoicesIndexProps['filters'];
@@ -47,7 +48,7 @@ function listUrl({ search, project_id, status }: Filters) {
         query.set('status', status);
     }
 
-    return query.size ? `${invoiceUrls.index}?${query}` : invoiceUrls.index;
+    return query.size ? `${index.url()}?${query}` : index.url();
 }
 
 export default function InvoicesIndex({
@@ -62,8 +63,8 @@ export default function InvoicesIndex({
     const heading = useRef<HTMLHeadingElement>(null);
 
     const hasNoInvoices =
-        invoices.total === 0 && listUrl(applied) === invoiceUrls.index;
-    const isFiltering = listUrl(filters) !== invoiceUrls.index;
+        invoices.total === 0 && listUrl(applied) === index.url();
+    const isFiltering = listUrl(filters) !== index.url();
 
     function filterBy(change: Partial<Filters>) {
         const next = { ...filters, ...change };
@@ -159,7 +160,7 @@ export default function InvoicesIndex({
                             icon={SearchX}
                             title="No invoices found"
                             description={
-                                listUrl(applied) === invoiceUrls.index
+                                listUrl(applied) === index.url()
                                     ? 'There are no invoices on this page.'
                                     : 'No invoice matches this search and these filters.'
                             }
@@ -327,8 +328,8 @@ function InvoiceActions({
     return (
         <RowActions
             name={number}
-            editUrl={invoiceUrls.edit(invoice.id)}
-            deleteUrl={invoiceUrls.destroy(invoice.id)}
+            editUrl={edit.url(invoice.id)}
+            deleteUrl={destroy.url(invoice.id)}
             warning={deleteWarning({})}
             onDeleted={onDeleted}
         >
@@ -350,7 +351,7 @@ function InvoiceActions({
 function NewInvoiceButton({ label }: { label: string }) {
     return (
         <Button asChild>
-            <Link href={invoiceUrls.create}>
+            <Link href={create.url()}>
                 <Plus aria-hidden="true" />
                 {label}
             </Link>
@@ -373,5 +374,5 @@ function NoInvoicesYet({ hasProjects }: { hasProjects: boolean }) {
 }
 
 InvoicesIndex.layout = {
-    breadcrumbs: [{ title: 'Invoices', href: invoiceUrls.index }],
+    breadcrumbs: [{ title: 'Invoices', href: index() }],
 };

@@ -2,7 +2,7 @@ import { SelectField, TextField } from '@/components/form-field';
 import { RecordForm } from '@/components/record-form';
 import { STATUS_STYLES } from '@/components/status-badge';
 import { projectLabel, statusChoices } from '@/lib/invoice';
-import { invoiceUrls } from '@/lib/invoice-urls';
+import { index, store, update } from '@/routes/invoices';
 import type {
     Invoice,
     InvoiceForm as InvoiceFields,
@@ -20,11 +20,9 @@ export function InvoiceForm({
     return (
         <RecordForm<InvoiceFields>
             what="invoice"
-            action={
-                invoice ? invoiceUrls.update(invoice.id) : invoiceUrls.store
-            }
+            action={invoice ? update.url(invoice.id) : store.url()}
             isNew={!invoice}
-            cancelUrl={invoiceUrls.index}
+            cancelUrl={index.url()}
             fieldOrder={['project_id', 'amount', 'due_date', 'status']}
         >
             {(errors) => (

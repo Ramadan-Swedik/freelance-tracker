@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { InvoiceForm } from '@/components/invoice-form';
 import { invoiceNumber } from '@/lib/invoice';
-import { invoiceUrls } from '@/lib/invoice-urls';
+import { edit, index } from '@/routes/invoices';
 import type { InvoicesEditProps } from '@/types';
 
 export default function InvoicesEdit({ invoice, projects }: InvoicesEditProps) {
@@ -31,7 +31,7 @@ export default function InvoicesEdit({ invoice, projects }: InvoicesEditProps) {
 
 InvoicesEdit.layout = ({ invoice }: InvoicesEditProps) => ({
     breadcrumbs: [
-        { title: 'Invoices', href: invoiceUrls.index },
-        { title: 'Edit invoice', href: invoiceUrls.edit(invoice.id) },
+        { title: 'Invoices', href: index() },
+        { title: 'Edit invoice', href: edit(invoice.id) },
     ],
 });
