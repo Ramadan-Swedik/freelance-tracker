@@ -47,6 +47,19 @@ composer setup                # installs everything, migrates, builds, and insta
 composer dev                  # runs the app at http://localhost:8000
 ```
 
+## Demo data
+
+Seed two demo freelancers with realistic clients, projects, and invoices in every status:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+| Freelancer   | Email              | Password   |
+| ------------ | ------------------ | ---------- |
+| Omar Elkaleh | `omar@example.com` | `password` |
+| Sara Benali  | `sara@example.com` | `password` |
+
 ## Working on it
 
 Read [RULES.md](RULES.md) before your first commit. In short:
