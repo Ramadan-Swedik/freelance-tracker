@@ -49,7 +49,7 @@ composer dev                  # runs the app at http://localhost:8000
 
 ## Demo data
 
-Seed two demo freelancers with realistic clients, projects, and invoices in every status:
+Seed two demo freelancers with realistic clients, projects, and invoices in every status. **Warning:** `migrate:fresh` drops all tables and wipes all existing data in your local database before re-seeding.
 
 ```bash
 php artisan migrate:fresh --seed

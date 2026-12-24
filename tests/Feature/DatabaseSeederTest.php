@@ -60,7 +60,8 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(12, Client::query()->forUser($omar)->count());
         $this->assertSame(5, Client::query()->forUser($sara)->count());
         $this->assertTrue(
-            Client::query()->forUser($omar)->where('email', 'like', '%_%')->exists()
+            Client::query()->forUser($omar)->get()
+                ->contains(fn (Client $client): bool => str_contains((string) $client->email, '_'))
         );
 
         $this->assertSame(
