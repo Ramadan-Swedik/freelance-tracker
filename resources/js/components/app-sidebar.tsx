@@ -18,9 +18,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { projectUrls } from '@/lib/project-urls';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as projectsIndex } from '@/routes/projects';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -36,7 +36,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Projects',
-        href: projectUrls.index,
+        href: projectsIndex(),
         icon: FolderKanban,
     },
 ];

@@ -1,7 +1,7 @@
 import { SelectField, TextareaField, TextField } from '@/components/form-field';
 import { RecordForm } from '@/components/record-form';
 import { STATUS_STYLES } from '@/components/status-badge';
-import { projectUrls } from '@/lib/project-urls';
+import { index, store, update } from '@/routes/projects';
 import type {
     ClientOption,
     Project,
@@ -22,11 +22,9 @@ export function ProjectForm({
     return (
         <RecordForm<ProjectFields>
             what="project"
-            action={
-                project ? projectUrls.update(project.id) : projectUrls.store
-            }
+            action={project ? update.url(project.id) : store.url()}
             isNew={!project}
-            cancelUrl={projectUrls.index}
+            cancelUrl={index.url()}
             fieldOrder={['title', 'client_id', 'status', 'description']}
         >
             {(errors) => (

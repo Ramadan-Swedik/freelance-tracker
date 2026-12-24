@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ProjectForm } from '@/components/project-form';
-import { projectUrls } from '@/lib/project-urls';
+import { edit, index } from '@/routes/projects';
 import type { ProjectsEditProps } from '@/types';
 
 export default function ProjectsEdit({ project, clients }: ProjectsEditProps) {
@@ -28,7 +28,7 @@ export default function ProjectsEdit({ project, clients }: ProjectsEditProps) {
 
 ProjectsEdit.layout = ({ project }: ProjectsEditProps) => ({
     breadcrumbs: [
-        { title: 'Projects', href: projectUrls.index },
-        { title: 'Edit project', href: projectUrls.edit(project.id) },
+        { title: 'Projects', href: index() },
+        { title: 'Edit project', href: edit(project.id) },
     ],
 });

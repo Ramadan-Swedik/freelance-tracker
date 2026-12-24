@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { STATUS_STYLES, StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
-import { projectUrls } from '@/lib/project-urls';
+import { status } from '@/routes/projects';
 import type {
     ProjectListItem,
     ProjectStatus,
@@ -54,7 +54,7 @@ export function ProjectStatusToggle({
 
         clicked.current = true;
         setSaving(true);
-        router.patch(projectUrls.status(project.id), data, {
+        router.patch(status.url(project.id), data, {
             preserveScroll: true,
             onSuccess: onChanged,
             onHttpException: fail,
