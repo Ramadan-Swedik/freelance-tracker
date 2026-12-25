@@ -8,13 +8,19 @@ use App\Http\Requests\UpdateInvoiceStatusRequest;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\InvoicePdfFilename;
+use App\Support\Money;
+use App\Support\PdfText;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class InvoiceController extends Controller
 {
@@ -168,6 +174,53 @@ class InvoiceController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invoice status updated.')]);
 
         return back();
+    }
+
+    /**
+     * Download the specified invoice as a PDF document.
+     */
+    public function pdf(Request $request, Invoice $invoice): HttpResponse
+    {
+        Gate::authorize('view', $invoice);
+
+        $invoice->load('project.client');
+
+        /** @var User $freelancer */
+        $freelancer = $request->user();
+        $project = $invoice->project;
+        $client = $project?->client;
+        $invoiceNumber = "INV-{$invoice->id}";
+
+        $clientCompany = $client !== null && $client->company !== null && $client->company !== '' && $client->company !== $client->name
+            ? PdfText::shape($client->company, 40)
+            : null;
+
+        $output = Pdf::loadView('invoices.pdf', [
+            'invoice' => $invoice,
+            'invoiceNumber' => $invoiceNumber,
+            'project' => $project,
+            'client' => $client,
+            'freelancer' => $freelancer,
+            'freelancerName' => PdfText::shape($freelancer->name, 40),
+            'clientName' => PdfText::shape($client?->name, 40),
+            'clientCompany' => $clientCompany,
+            'projectTitle' => PdfText::shape($project?->title, 55),
+            'projectDescription' => PdfText::shape($project?->description, 65),
+            'formattedAmount' => Money::formatForPdf($invoice->amount),
+        ])->setPaper('a4')->output();
+
+        $utf8Filename = InvoicePdfFilename::utf8($project?->title, $invoice->id);
+        $asciiFallback = InvoicePdfFilename::asciiFallback($project?->title, $invoice->id);
+
+        return new HttpResponse($output, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_ATTACHMENT,
+                $utf8Filename,
+                $asciiFallback
+            ),
+            'Content-Length' => (string) strlen($output),
+        ]);
     }
 
     /**
