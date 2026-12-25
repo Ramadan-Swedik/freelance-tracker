@@ -302,7 +302,12 @@ function InvoiceActions({
             warning={deleteWarning({})}
             onDeleted={onDeleted}
         >
-            <Button asChild variant="outline" size="icon">
+            <Button
+                asChild
+                variant="outline"
+                size="icon"
+                className="text-download hover:text-download"
+            >
                 {/* A file, not a page, so not a <Link>. `download` keeps the list open if it fails. */}
                 <a
                     href={pdf.url(invoice.id)}
