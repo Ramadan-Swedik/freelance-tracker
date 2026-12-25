@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('invoices:mark-overdue')->dailyAt('00:00');
+Schedule::command('db:backup')->dailyAt('01:00');

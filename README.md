@@ -62,16 +62,45 @@ php artisan migrate:fresh --seed
 
 ## Scheduled tasks
 
-Run Laravel's task scheduler locally so nightly jobs (such as marking past-due pending invoices overdue at `00:00`) execute automatically:
+Run Laravel's task scheduler locally so nightly jobs execute automatically (`invoices:mark-overdue` at `00:00` and `db:backup` at `01:00`):
 
 ```bash
 php artisan schedule:work
 ```
 
-To mark past-due pending invoices as overdue on demand:
+To run scheduled maintenance commands on demand:
 
 ```bash
 php artisan invoices:mark-overdue
+php artisan db:backup
+```
+
+## Database backups
+
+Nightly backups run automatically at `01:00` via `php artisan db:backup` and are stored in `storage/app/backups/` (git-ignored). The command automatically retains the 7 most recent backups and prunes older files.
+
+To create a manual backup:
+
+```bash
+php artisan db:backup
+```
+
+To restore from a MySQL/MariaDB backup (set `DB_DUMP_BINARY` in `.env` if `mysqldump` is not on your `PATH`; on Windows with XAMPP it falls back to `C:\xampp\mysql\bin\mysqldump.exe`):
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -p freelance_tracker < storage/app/backups/backup-YYYY-MM-DD-HHMMSS.sql
+```
+
+On Windows with XAMPP (in Command Prompt):
+
+```cmd
+C:\xampp\mysql\bin\mysql.exe -h 127.0.0.1 -P 3306 -u root -p freelance_tracker < storage\app\backups\backup-YYYY-MM-DD-HHMMSS.sql
+```
+
+To restore from a SQLite backup:
+
+```bash
+cp storage/app/backups/backup-YYYY-MM-DD-HHMMSS.sqlite database/database.sqlite
 ```
 
 ## Working on it
