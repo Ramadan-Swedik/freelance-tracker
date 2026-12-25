@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('invoices:mark-overdue')->dailyAt('00:00');
 Schedule::command('invoices:purge-abandoned-drafts')->dailyAt('00:00');
+Schedule::command('db:backup')->dailyAt('01:00');
