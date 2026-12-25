@@ -74,6 +74,7 @@ export function DeleteButton({
                 <Button
                     variant="outline"
                     size="icon"
+                    className="text-destructive-foreground hover:text-destructive-foreground"
                     aria-label={`Delete ${name}`}
                 >
                     <Trash2 aria-hidden="true" />
