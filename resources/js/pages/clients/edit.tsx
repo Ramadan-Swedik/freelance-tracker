@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ClientForm } from '@/components/client-form';
+import { FormPage } from '@/components/form-page';
 import { edit, index } from '@/routes/clients';
 import type { ClientsEditProps } from '@/types';
 
@@ -7,17 +8,9 @@ export default function ClientsEdit({ client }: ClientsEditProps) {
     return (
         <>
             <Head title={`Edit ${client.name}`} />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="grid gap-1">
-                    <h1 className="text-xl font-semibold tracking-tight text-heading">
-                        Edit client
-                    </h1>
-                    <p className="text-sm wrap-anywhere text-muted-foreground">
-                        {client.name}
-                    </p>
-                </div>
+            <FormPage title="Edit client" subtitle={client.name}>
                 <ClientForm key={client.id} client={client} />
-            </div>
+            </FormPage>
         </>
     );
 }

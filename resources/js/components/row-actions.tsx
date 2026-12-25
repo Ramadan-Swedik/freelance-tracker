@@ -23,7 +23,12 @@ export function RowActions({
     return (
         <div className="flex justify-end gap-2">
             {children}
-            <Button asChild variant="outline" size="icon">
+            <Button
+                asChild
+                variant="outline"
+                size="icon"
+                className="text-edit hover:text-edit"
+            >
                 <Link href={editUrl} aria-label={`Edit ${name}`}>
                     <Pencil aria-hidden="true" />
                 </Link>

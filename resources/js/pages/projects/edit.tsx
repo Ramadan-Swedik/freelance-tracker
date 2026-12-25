@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { FormPage } from '@/components/form-page';
 import { ProjectForm } from '@/components/project-form';
 import { edit, index } from '@/routes/projects';
 import type { ProjectsEditProps } from '@/types';
@@ -7,21 +8,13 @@ export default function ProjectsEdit({ project, clients }: ProjectsEditProps) {
     return (
         <>
             <Head title={`Edit ${project.title}`} />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="grid gap-1">
-                    <h1 className="text-xl font-semibold tracking-tight text-heading">
-                        Edit project
-                    </h1>
-                    <p className="text-sm wrap-anywhere text-muted-foreground">
-                        {project.title}
-                    </p>
-                </div>
+            <FormPage title="Edit project" subtitle={project.title}>
                 <ProjectForm
                     key={project.id}
                     project={project}
                     clients={clients}
                 />
-            </div>
+            </FormPage>
         </>
     );
 }

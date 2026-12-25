@@ -1,17 +1,15 @@
 import { Head } from '@inertiajs/react';
 import { ClientForm } from '@/components/client-form';
+import { FormPage } from '@/components/form-page';
 import { create, index } from '@/routes/clients';
 
 export default function ClientsCreate() {
     return (
         <>
             <Head title="New client" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <h1 className="text-xl font-semibold tracking-tight text-heading">
-                    New client
-                </h1>
+            <FormPage title="New client">
                 <ClientForm />
-            </div>
+            </FormPage>
         </>
     );
 }

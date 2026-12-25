@@ -2,28 +2,22 @@ import { Head, Link } from '@inertiajs/react';
 import { FileDown, Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddProjectFirst } from '@/components/add-project-first';
-import { FilterSelect } from '@/components/filter-select';
 import { InvoiceStatusMenu } from '@/components/invoice-status-menu';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
+import { ListCell, ListTable } from '@/components/list-table';
+import type { ListColumn } from '@/components/list-table';
 import { Money } from '@/components/money';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
 import { StatusFilter } from '@/components/status-filter';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableRow } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { dueNote, invoiceNumber, projectLabel } from '@/lib/invoice';
+import { dueNote, invoiceNumber } from '@/lib/invoice';
 import { create, destroy, edit, index, pdf } from '@/routes/invoices';
 import type { InvoiceListItem, InvoicesIndexProps } from '@/types';
 
@@ -108,33 +102,19 @@ export default function InvoicesIndex({
 
                 {(!hasNoInvoices || isFiltering) && (
                     <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <SearchField
-                                label="Search invoices"
-                                placeholder="Project, client or INV-41"
-                                value={filters.search}
-                                loading={loading}
-                                onChange={(search) => {
-                                    const next = { ...filters, search };
+                        <SearchField
+                            label="Search invoices"
+                            placeholder="Project, client or INV-41"
+                            value={filters.search}
+                            loading={loading}
+                            onChange={(search) => {
+                                const next = { ...filters, search };
 
-                                    setFilters(next);
-                                    visitAfterPause(listUrl(next));
-                                }}
-                                onSubmit={() => filterBy({})}
-                            />
-                            <FilterSelect
-                                label="Project"
-                                allLabel="All projects"
-                                options={projects.map((project) => ({
-                                    id: project.id,
-                                    name: projectLabel(project),
-                                }))}
-                                value={filters.project_id}
-                                onChange={(project_id) =>
-                                    filterBy({ project_id })
-                                }
-                            />
-                        </div>
+                                setFilters(next);
+                                visitAfterPause(listUrl(next));
+                            }}
+                            onSubmit={() => filterBy({})}
+                        />
                         <StatusFilter
                             label="Status"
                             statuses={STATUSES}
@@ -194,6 +174,15 @@ type InvoiceRowsProps = {
     onStatusChanged: () => void;
 };
 
+const COLUMNS: ListColumn[] = [
+    { label: 'Invoice', width: 'w-24' },
+    { label: 'Project' },
+    { label: 'Amount', width: 'w-44', align: 'right' },
+    { label: 'Due date', width: 'w-36' },
+    { label: 'Status', width: 'w-44' },
+    { label: 'Actions', width: 'w-40', align: 'right' },
+];
+
 /** From 1280px up: with the sidebar open, these columns need that much. */
 function InvoicesTable({
     invoices,
@@ -201,58 +190,39 @@ function InvoicesTable({
     onStatusChanged,
 }: InvoiceRowsProps) {
     return (
-        <Card className="hidden overflow-hidden py-0 xl:block">
-            <Table>
-                <TableHeader className="bg-muted">
-                    <TableRow>
-                        <TableHead className="px-4">Invoice</TableHead>
-                        <TableHead className="px-4">Project</TableHead>
-                        <TableHead className="px-4">Client</TableHead>
-                        <TableHead className="px-4 text-right">
-                            Amount
-                        </TableHead>
-                        <TableHead className="px-4">Due date</TableHead>
-                        <TableHead className="px-4">Status</TableHead>
-                        <TableHead className="px-4 text-right">
-                            Actions
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {invoices.map((invoice) => (
-                        <TableRow key={invoice.id}>
-                            <TableCell className="px-4 py-3 font-medium tabular-nums">
-                                {invoiceNumber(invoice.id)}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
-                                {invoice.project.title}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal text-muted-foreground">
-                                {invoice.project.client.name}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 text-right font-medium">
-                                <Money amount={invoice.amount} />
-                            </TableCell>
-                            <TableCell className="px-4 py-3">
-                                <DueDate invoice={invoice} />
-                            </TableCell>
-                            <TableCell className="px-1 py-3">
-                                <InvoiceStatusMenu
-                                    invoice={invoice}
-                                    onChanged={onStatusChanged}
-                                />
-                            </TableCell>
-                            <TableCell className="px-4 py-3">
-                                <InvoiceActions
-                                    invoice={invoice}
-                                    onDeleted={onDeleted}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </Card>
+        <ListTable columns={COLUMNS} className="xl:block">
+            {invoices.map((invoice) => (
+                <TableRow key={invoice.id}>
+                    <ListCell className="font-medium tabular-nums">
+                        {invoiceNumber(invoice.id)}
+                    </ListCell>
+                    <ListCell>
+                        <div>{invoice.project.title}</div>
+                        <div className="text-muted-foreground">
+                            {invoice.project.client.name}
+                        </div>
+                    </ListCell>
+                    <ListCell className="text-right font-medium">
+                        <Money amount={invoice.amount} />
+                    </ListCell>
+                    <ListCell>
+                        <DueDate invoice={invoice} />
+                    </ListCell>
+                    <ListCell>
+                        <InvoiceStatusMenu
+                            invoice={invoice}
+                            onChanged={onStatusChanged}
+                        />
+                    </ListCell>
+                    <ListCell>
+                        <InvoiceActions
+                            invoice={invoice}
+                            onDeleted={onDeleted}
+                        />
+                    </ListCell>
+                </TableRow>
+            ))}
+        </ListTable>
     );
 }
 
@@ -268,7 +238,7 @@ function InvoiceCards({
                 <li key={invoice.id}>
                     <Card className="h-full justify-between gap-4 p-4">
                         <div className="space-y-3 text-sm">
-                            <div className="-mr-3 flex items-center justify-between gap-3">
+                            <div className="-mr-2 flex items-center justify-between gap-3">
                                 <h2 className="text-base font-medium tabular-nums">
                                     {invoiceNumber(invoice.id)}
                                 </h2>
@@ -332,7 +302,12 @@ function InvoiceActions({
             warning={deleteWarning({})}
             onDeleted={onDeleted}
         >
-            <Button asChild variant="outline" size="icon">
+            <Button
+                asChild
+                variant="outline"
+                size="icon"
+                className="text-download hover:text-download"
+            >
                 {/* A file, not a page, so not a <Link>. `download` keeps the list open if it fails. */}
                 <a
                     href={pdf.url(invoice.id)}

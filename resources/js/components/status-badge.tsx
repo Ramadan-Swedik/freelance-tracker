@@ -48,11 +48,15 @@ export const STATUS_STYLES: Record<
     },
 };
 
-const LABELS = Object.values(STATUS_STYLES).map((style) => style.label);
+const ALL_STYLES = Object.values(STATUS_STYLES);
+
+/** Fades between two statuses. `visibility` too, so screen readers never read a hidden label. */
+const FADE =
+    'col-start-1 row-start-1 transition-[opacity,visibility] duration-300 motion-reduce:transition-none';
 
 /**
  * The status of a project or invoice. Every badge is as wide as the longest label,
- * so a table column does not jump when a status changes.
+ * so a table column does not jump when a status changes. A change fades from one to the other.
  */
 export function StatusBadge({
     status,
@@ -61,28 +65,30 @@ export function StatusBadge({
     status: Status;
     className?: string;
 }) {
-    const { label, icon: Icon, className: tone } = STATUS_STYLES[status];
+    const { label, className: tone } = STATUS_STYLES[status];
+    const shown = (text: string) => text !== label && 'invisible opacity-0';
 
     return (
         <Badge
             data-status={status}
             className={cn(
-                'gap-1.5 rounded-full border-transparent px-2.5 py-1 [&>svg]:size-4',
+                'gap-1.5 rounded-full border-transparent px-2.5 py-1 transition-colors duration-300 motion-reduce:transition-none',
                 tone,
                 className,
             )}
         >
-            <Icon aria-hidden="true" />
-            {/* All labels share one grid cell; only the current one is visible, so the width never changes. */}
-            <span className="inline-grid justify-items-start">
-                {LABELS.map((text) => (
-                    <span
+            {/* All icons share one grid cell, and all labels another; only the current ones are visible. */}
+            <span className="inline-grid" aria-hidden="true">
+                {ALL_STYLES.map(({ label: text, icon: Icon }) => (
+                    <Icon
                         key={text}
-                        className={cn(
-                            'col-start-1 row-start-1',
-                            text !== label && 'invisible',
-                        )}
-                    >
+                        className={cn('size-4', FADE, shown(text))}
+                    />
+                ))}
+            </span>
+            <span className="inline-grid justify-items-start">
+                {ALL_STYLES.map(({ label: text }) => (
+                    <span key={text} className={cn(FADE, shown(text))}>
                         {text}
                     </span>
                 ))}
