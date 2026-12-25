@@ -89,6 +89,19 @@ describe('invoice form', () => {
         );
     });
 
+    it('says under the status that old drafts are deleted', () => {
+        const html = renderToStaticMarkup(
+            <InvoicesCreate projects={projects} />,
+        );
+
+        expect(html).toMatch(
+            /<button[^>]*id="status"[^>]*aria-describedby="status-hint"/,
+        );
+        expect(html).toMatch(
+            /<p id="status-hint"[^>]*>A draft not changed for 30 days is deleted\./,
+        );
+    });
+
     it('ties the hint and the server error to the amount', () => {
         form.errors = { amount: 'Enter an amount.' };
 
