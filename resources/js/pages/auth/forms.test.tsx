@@ -47,6 +47,17 @@ describe('account forms', () => {
         );
     });
 
+    it('puts "Forgot your password?" after "Remember me"', () => {
+        const html = renderToStaticMarkup(<Login canResetPassword />);
+
+        expect(html.indexOf('Forgot your password?')).toBeGreaterThan(
+            html.indexOf('Remember me'),
+        );
+        expect(
+            renderToStaticMarkup(<Login canResetPassword={false} />),
+        ).not.toContain('Forgot your password?');
+    });
+
     it('names the two-factor code box and ties its error to it', () => {
         form.errors = { code: 'Wrong code.' };
         const html = renderToStaticMarkup(<TwoFactorChallenge />);
