@@ -24,7 +24,7 @@ class ClientController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $search = trim($request->string('search')->toString());
+        $search = $this->textFilter($request, 'search');
 
         $query = Client::query()
             ->forUser($user)
