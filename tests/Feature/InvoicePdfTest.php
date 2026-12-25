@@ -6,7 +6,9 @@ use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\InvoicePdfFilename;
 use App\Support\Money;
+use App\Support\PdfText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +20,9 @@ class InvoicePdfTest extends TestCase
     {
         $user = User::factory()->create();
         $client = Client::factory()->for($user)->create();
-        $project = Project::factory()->for($client)->create();
+        $project = Project::factory()->for($client)->create([
+            'title' => 'Corporate Website Redesign',
+        ]);
         $invoice = Invoice::factory()->pending()->for($project)->create([
             'amount' => '1250.500',
             'due_date' => '2026-12-22',
@@ -32,7 +36,7 @@ class InvoicePdfTest extends TestCase
 
         $disposition = (string) $response->headers->get('Content-Disposition');
         $this->assertStringContainsString('attachment', $disposition);
-        $this->assertStringContainsString("INV-{$invoice->id}.pdf", $disposition);
+        $this->assertStringContainsString("Corporate Website Redesign - INV-{$invoice->id}.pdf", $disposition);
         $this->assertStringStartsWith('%PDF-', (string) $response->getContent());
     }
 
@@ -63,6 +67,11 @@ class InvoicePdfTest extends TestCase
             'project' => $project,
             'client' => $client,
             'freelancer' => $freelancer,
+            'freelancerName' => PdfText::shape($freelancer->name, 40),
+            'clientName' => PdfText::shape($client->name, 40),
+            'clientCompany' => PdfText::shape($client->company, 40),
+            'projectTitle' => PdfText::shape($project->title, 55),
+            'projectDescription' => PdfText::shape($project->description, 65),
             'formattedAmount' => Money::formatForPdf($invoice->amount),
         ])->render();
 
@@ -80,9 +89,11 @@ class InvoicePdfTest extends TestCase
         $this->assertStringContainsString('+218 91 210 4410', $html);
         $this->assertStringContainsString('Corporate Website Redesign', $html);
         $this->assertStringContainsString('Bilingual marketing website and service portal.', $html);
+        $this->assertStringContainsString('<td class="label">Total</td>', $html);
+        $this->assertStringNotContainsString('Total Due', $html);
     }
 
-    public function test_pdf_handles_nullable_client_fields_and_null_project_description(): void
+    public function test_pdf_handles_nullable_client_fields_and_paid_invoice_uses_total_label(): void
     {
         $freelancer = User::factory()->create([
             'name' => 'Sara Benali',
@@ -109,18 +120,160 @@ class InvoicePdfTest extends TestCase
             'project' => $project,
             'client' => $client,
             'freelancer' => $freelancer,
+            'freelancerName' => PdfText::shape($freelancer->name, 40),
+            'clientName' => PdfText::shape($client->name, 40),
+            'clientCompany' => null,
+            'projectTitle' => PdfText::shape($project->title, 55),
+            'projectDescription' => null,
             'formattedAmount' => Money::formatForPdf($invoice->amount),
         ])->render();
 
         $this->assertStringContainsString('Solo Client', $html);
         $this->assertStringContainsString('Landing Page Sprint', $html);
         $this->assertStringContainsString('450.000', $html);
+        $this->assertStringContainsString('Paid', $html);
+        $this->assertStringContainsString('<td class="label">Total</td>', $html);
+        $this->assertStringNotContainsString('Total Due', $html);
 
         $response = $this->actingAs($freelancer)
             ->get(route('invoices.pdf', $invoice));
 
         $response->assertOk();
         $this->assertStringStartsWith('%PDF-', (string) $response->getContent());
+    }
+
+    public function test_arabic_invoice_shapes_text_and_sets_utf8_disposition_with_ascii_fallback(): void
+    {
+        $freelancer = User::factory()->create([
+            'name' => 'عمر الكالح',
+            'email' => 'omar@example.com',
+        ]);
+        $client = Client::factory()->for($freelancer)->create([
+            'name' => 'شركة المدار الرقمية',
+            'company' => 'مجموعة المدار للتقنية',
+            'email' => 'billing@almadar.ly',
+            'phone' => '+218 91 210 4410',
+        ]);
+        $project = Project::factory()->active()->for($client)->create([
+            'title' => 'تصميم موقع إلكتروني',
+            'description' => "تصميم وتطوير موقع تعريفي متكامل\nتسليم المرحلة الأولى 2026",
+        ]);
+        $invoice = Invoice::factory()->pending()->for($project)->create([
+            'amount' => '2500.000',
+            'due_date' => '2026-12-30',
+        ]);
+
+        $shapedFreelancerName = PdfText::shape($freelancer->name, 40);
+        $shapedClientName = PdfText::shape($client->name, 40);
+        $shapedClientCompany = PdfText::shape($client->company, 40);
+        $shapedProjectTitle = PdfText::shape($project->title, 55);
+        $shapedProjectDescription = PdfText::shape($project->description, 65);
+
+        $html = view('invoices.pdf', [
+            'invoice' => $invoice,
+            'invoiceNumber' => "INV-{$invoice->id}",
+            'project' => $project,
+            'client' => $client,
+            'freelancer' => $freelancer,
+            'freelancerName' => $shapedFreelancerName,
+            'clientName' => $shapedClientName,
+            'clientCompany' => $shapedClientCompany,
+            'projectTitle' => $shapedProjectTitle,
+            'projectDescription' => $shapedProjectDescription,
+            'formattedAmount' => Money::formatForPdf($invoice->amount),
+        ])->render();
+
+        $this->assertNotNull($shapedClientName);
+        $this->assertNotNull($shapedProjectTitle);
+        $this->assertNotNull($shapedProjectDescription);
+        $this->assertStringContainsString($shapedClientName, $html);
+        $this->assertStringContainsString($shapedProjectTitle, $html);
+        $this->assertStringContainsString($shapedProjectDescription, $html);
+        $this->assertStringNotContainsString($project->title, $html);
+
+        $response = $this->actingAs($freelancer)
+            ->get(route('invoices.pdf', $invoice));
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', (string) $response->getContent());
+
+        $disposition = (string) $response->headers->get('Content-Disposition');
+        $this->assertStringContainsString('attachment', $disposition);
+        $this->assertStringContainsString("filename=INV-{$invoice->id}.pdf", $disposition);
+        $this->assertStringContainsString(
+            "filename*=utf-8''".rawurlencode("تصميم موقع إلكتروني - INV-{$invoice->id}.pdf"),
+            $disposition
+        );
+    }
+
+    public function test_project_title_with_slash_is_sanitized_in_download_filename(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::factory()->for($user)->create();
+        $project = Project::factory()->for($client)->create([
+            'title' => 'Web / Mobile Redesign',
+        ]);
+        $invoice = Invoice::factory()->pending()->for($project)->create();
+
+        $response = $this->actingAs($user)
+            ->get(route('invoices.pdf', $invoice));
+
+        $response->assertOk();
+
+        $disposition = (string) $response->headers->get('Content-Disposition');
+        $this->assertStringContainsString("Web Mobile Redesign - INV-{$invoice->id}.pdf", $disposition);
+        $this->assertStringNotContainsString('/', $disposition);
+    }
+
+    public function test_long_unbroken_client_name_and_project_title_render_safely_and_cap_filename(): void
+    {
+        $freelancer = User::factory()->create();
+        $longClientName = str_repeat('ClientName', 16);
+        $longProjectTitle = str_repeat('ProjectTitle', 14);
+
+        $client = Client::factory()->for($freelancer)->create([
+            'name' => $longClientName,
+            'company' => str_repeat('CompanyWord', 15),
+        ]);
+        $project = Project::factory()->for($client)->create([
+            'title' => $longProjectTitle,
+            'description' => str_repeat('DescriptionToken', 12),
+        ]);
+        $invoice = Invoice::factory()->pending()->for($project)->create([
+            'amount' => '99999.999',
+        ]);
+
+        $html = view('invoices.pdf', [
+            'invoice' => $invoice,
+            'invoiceNumber' => "INV-{$invoice->id}",
+            'project' => $project,
+            'client' => $client,
+            'freelancer' => $freelancer,
+            'freelancerName' => PdfText::shape($freelancer->name, 40),
+            'clientName' => PdfText::shape($client->name, 40),
+            'clientCompany' => PdfText::shape($client->company, 40),
+            'projectTitle' => PdfText::shape($project->title, 55),
+            'projectDescription' => PdfText::shape($project->description, 65),
+            'formattedAmount' => Money::formatForPdf($invoice->amount),
+        ])->render();
+
+        $this->assertStringContainsString('table-layout: fixed;', $html);
+        $this->assertStringContainsString('width: 72%;', $html);
+        $this->assertStringContainsString('width: 28%;', $html);
+        $this->assertStringContainsString('overflow-wrap: break-word;', $html);
+        $this->assertStringContainsString('word-break: break-word;', $html);
+
+        $response = $this->actingAs($freelancer)
+            ->get(route('invoices.pdf', $invoice));
+
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', (string) $response->getContent());
+
+        $expectedTitle = substr($longProjectTitle, 0, InvoicePdfFilename::MAX_TITLE_LENGTH);
+        $disposition = (string) $response->headers->get('Content-Disposition');
+        $this->assertStringContainsString("{$expectedTitle} - INV-{$invoice->id}.pdf", $disposition);
     }
 
     public function test_downloading_pdf_does_not_modify_the_database(): void

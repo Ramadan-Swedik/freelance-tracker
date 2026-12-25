@@ -19,12 +19,15 @@
         }
 
         .header-table {
+            table-layout: fixed;
+            width: 100%;
             margin-bottom: 28px;
             border-bottom: 2px solid #e4e4e7;
             padding-bottom: 16px;
         }
 
         .header-table td {
+            width: 50%;
             vertical-align: top;
             padding-bottom: 16px;
         }
@@ -95,6 +98,8 @@
         }
 
         .parties-table {
+            table-layout: fixed;
+            width: 100%;
             margin-bottom: 28px;
         }
 
@@ -102,6 +107,9 @@
             width: 50%;
             vertical-align: top;
             padding-right: 16px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
         }
 
         .section-label {
@@ -118,15 +126,23 @@
             font-weight: bold;
             color: #18181b;
             margin: 0 0 3px 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
         }
 
         .party-detail {
             font-size: 11px;
             color: #52525b;
             margin: 2px 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
         }
 
         .items-table {
+            table-layout: fixed;
+            width: 100%;
             margin-bottom: 24px;
         }
 
@@ -143,8 +159,17 @@
             border-bottom: 1px solid #e4e4e7;
         }
 
+        .items-table th.description-col,
+        .items-table td.description-col {
+            width: 72%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
         .items-table th.amount-col,
         .items-table td.amount-col {
+            width: 28%;
             text-align: right;
             white-space: nowrap;
         }
@@ -160,6 +185,9 @@
             font-weight: bold;
             color: #18181b;
             margin: 0 0 4px 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
         }
 
         .project-meta {
@@ -172,6 +200,13 @@
             font-size: 11px;
             color: #52525b;
             margin: 4px 0 0 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .shaped-text {
+            white-space: pre-line;
         }
 
         .totals-table {
@@ -229,15 +264,15 @@
         <tr>
             <td>
                 <p class="section-label">From</p>
-                <p class="party-name">{{ $freelancer->name }}</p>
+                <p class="party-name shaped-text">{{ $freelancerName ?? $freelancer->name }}</p>
                 <p class="party-detail">{{ $freelancer->email }}</p>
             </td>
             <td>
                 <p class="section-label">Bill To</p>
                 @if ($client)
-                    <p class="party-name">{{ $client->name }}</p>
+                    <p class="party-name shaped-text">{{ $clientName ?? $client->name }}</p>
                     @if ($client->company && $client->company !== $client->name)
-                        <p class="party-detail">{{ $client->company }}</p>
+                        <p class="party-detail shaped-text">{{ $clientCompany ?? $client->company }}</p>
                     @endif
                     @if ($client->email)
                         <p class="party-detail">{{ $client->email }}</p>
@@ -253,18 +288,18 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th>Project &amp; Description</th>
+                <th class="description-col">Project &amp; Description</th>
                 <th class="amount-col">Amount (LYD)</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td>
+                <td class="description-col">
                     @if ($project)
-                        <p class="project-title">{{ $project->title }}</p>
+                        <p class="project-title shaped-text">{{ $projectTitle ?? $project->title }}</p>
                         <p class="project-meta">Project Status: {{ ucfirst($project->status) }}</p>
                         @if ($project->description)
-                            <p class="project-description">{{ $project->description }}</p>
+                            <p class="project-description shaped-text">{{ $projectDescription ?? $project->description }}</p>
                         @endif
                     @endif
                 </td>
@@ -279,7 +314,7 @@
             <td class="value">{{ $formattedAmount }}</td>
         </tr>
         <tr class="total-row">
-            <td class="label">Total Due</td>
+            <td class="label">Total</td>
             <td class="value">{{ $formattedAmount }}</td>
         </tr>
     </table>
