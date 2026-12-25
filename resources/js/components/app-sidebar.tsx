@@ -18,6 +18,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as projectsIndex } from '@/routes/projects';
@@ -47,13 +48,19 @@ const upcomingNavItems: UpcomingNavItem[] = [
 ];
 
 export function AppSidebar() {
+    const closeMobileMenu = useMobileNavigation();
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link
+                                href={dashboard()}
+                                prefetch
+                                onClick={closeMobileMenu}
+                            >
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

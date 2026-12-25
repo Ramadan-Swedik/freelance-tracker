@@ -9,6 +9,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import type { NavItem } from '@/types';
 
 /** A section whose page is not built yet: shown, but not clickable. */
@@ -25,6 +26,7 @@ export function NavMain({
     upcoming?: UpcomingNavItem[];
 }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const closeMobileMenu = useMobileNavigation();
 
     return (
         <SidebarGroup className="px-2 py-0">
@@ -38,7 +40,11 @@ export function NavMain({
                             tooltip={{ children: item.title }}
                             className={activeClass}
                         >
-                            <Link href={item.href} prefetch>
+                            <Link
+                                href={item.href}
+                                prefetch
+                                onClick={closeMobileMenu}
+                            >
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>
