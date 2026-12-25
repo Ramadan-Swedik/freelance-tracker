@@ -82,7 +82,9 @@
     --color-status-brand-foreground: var(--status-brand-foreground);
 }
 
-:root {
+/* `.light` and `.dark` also work on one element, like the previews in Appearance settings. */
+:root,
+.light {
     /* Brand palette from the visual identity doc */
     --brand-sky: #5bb5e8;
     --brand-periwinkle: #658ce2;
