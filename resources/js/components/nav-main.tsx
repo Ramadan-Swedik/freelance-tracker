@@ -29,11 +29,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             tooltip={{ children: item.title }}
                             className={activeClass}
                         >
-                            <Link
-                                href={item.href}
-                                prefetch
-                                onClick={closeMobileMenu}
-                            >
+                            <Link href={item.href} onClick={closeMobileMenu}>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>
