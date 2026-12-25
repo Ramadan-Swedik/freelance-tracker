@@ -60,6 +60,20 @@ php artisan migrate:fresh --seed
 | Omar Elkaleh | `omar@example.com` | `password` |
 | Sara Benali  | `sara@example.com` | `password` |
 
+## Scheduled tasks
+
+Run Laravel's task scheduler locally so nightly jobs (such as marking past-due pending invoices overdue at `00:00`) execute automatically:
+
+```bash
+php artisan schedule:work
+```
+
+To mark past-due pending invoices as overdue on demand:
+
+```bash
+php artisan invoices:mark-overdue
+```
+
 ## Working on it
 
 Read [RULES.md](RULES.md) before your first commit. In short:
