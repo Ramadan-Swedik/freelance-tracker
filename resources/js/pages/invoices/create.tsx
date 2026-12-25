@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { AddProjectFirst } from '@/components/add-project-first';
+import { FormPage } from '@/components/form-page';
 import { InvoiceForm } from '@/components/invoice-form';
 import { create, index } from '@/routes/invoices';
 import type { InvoicesCreateProps } from '@/types';
@@ -8,16 +9,13 @@ export default function InvoicesCreate({ projects }: InvoicesCreateProps) {
     return (
         <>
             <Head title="New invoice" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <h1 className="text-xl font-semibold tracking-tight text-heading">
-                    New invoice
-                </h1>
+            <FormPage title="New invoice">
                 {projects.length > 0 ? (
                     <InvoiceForm projects={projects} />
                 ) : (
                     <AddProjectFirst />
                 )}
-            </div>
+            </FormPage>
         </>
     );
 }

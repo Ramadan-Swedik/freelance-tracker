@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { FormPage } from '@/components/form-page';
 import { InvoiceForm } from '@/components/invoice-form';
 import { invoiceNumber } from '@/lib/invoice';
 import { edit, index } from '@/routes/invoices';
@@ -10,21 +11,13 @@ export default function InvoicesEdit({ invoice, projects }: InvoicesEditProps) {
     return (
         <>
             <Head title={`Edit ${number}`} />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="grid gap-1">
-                    <h1 className="text-xl font-semibold tracking-tight text-heading">
-                        Edit invoice
-                    </h1>
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                        {number}
-                    </p>
-                </div>
+            <FormPage title="Edit invoice" subtitle={number}>
                 <InvoiceForm
                     key={invoice.id}
                     invoice={invoice}
                     projects={projects}
                 />
-            </div>
+            </FormPage>
         </>
     );
 }
