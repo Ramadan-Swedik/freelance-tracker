@@ -1,13 +1,23 @@
 import AppLogo from '@/components/app-logo';
+import { GalaxyBackground } from '@/components/galaxy-background';
+import { cn } from '@/lib/utils';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSimpleLayout({
     children,
     title,
     description,
+    intro = false,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col bg-background">
+        <div
+            className={cn(
+                'dark relative isolate flex min-h-svh flex-col overflow-hidden text-foreground',
+                intro && 'auth-intro',
+            )}
+        >
+            <GalaxyBackground />
+
             <header className="flex items-center gap-1 p-5 md:p-7">
                 <AppLogo />
             </header>

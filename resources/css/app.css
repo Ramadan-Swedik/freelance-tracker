@@ -219,7 +219,7 @@
     }
 }
 
-/* ---------- Home page: galaxy background and floating logo ---------- */
+/* ---------- Home and sign-in pages: galaxy background and logo ---------- */
 
 /* Gradient text for the brand name. */
 @utility text-brand-gradient {
@@ -431,7 +431,22 @@
         animation: logo-glow 6s ease-in-out infinite;
     }
 
+    /* Opening of the sign-in page: the logo flies from the middle to its place, then the rest fades in. */
+    .auth-intro {
+        [data-slot='logo-mark'] {
+            animation: logo-arrive 1.4s cubic-bezier(0.65, 0, 0.2, 1) both;
+        }
+        [data-slot='logo-name'] {
+            animation: fade-in 1.6s ease-out 1.1s both;
+        }
+        main {
+            animation: fade-in 700ms ease-out 900ms both;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+        .auth-intro [data-slot],
+        .auth-intro main,
         .galaxy-nebula,
         .galaxy-spin,
         .galaxy-stars,
@@ -443,6 +458,28 @@
         .floating-logo-tilt {
             transition: none;
         }
+    }
+}
+
+/* 2.5rem is the middle of the logo in the header, so it starts in the middle of the screen. */
+@keyframes logo-arrive {
+    0% {
+        opacity: 0;
+        transform: translate(calc(50vw - 2.5rem), calc(45svh - 2.5rem)) scale(4);
+    }
+    30% {
+        opacity: 1;
+        transform: translate(calc(50vw - 2.5rem), calc(45svh - 2.5rem)) scale(5);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
     }
 }
 
