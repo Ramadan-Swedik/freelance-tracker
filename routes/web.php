@@ -17,6 +17,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('invoices', InvoiceController::class)->except('show');
     Route::patch('invoices/{invoice}/status', [InvoiceController::class, 'updateStatus'])
         ->name('invoices.status');
+    Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])
+        ->name('invoices.pdf');
 });
 
 require __DIR__.'/settings.php';
