@@ -62,7 +62,7 @@ php artisan migrate:fresh --seed
 
 ## Scheduled tasks
 
-Run Laravel's task scheduler locally so nightly jobs execute automatically (`invoices:mark-overdue` at `00:00` and `db:backup` at `01:00`):
+Run Laravel's task scheduler locally so nightly jobs execute automatically. At `00:00` it marks past-due pending invoices as overdue and purges abandoned draft invoices older than 30 days; at `01:00` it backs up the database (`db:backup`):
 
 ```bash
 php artisan schedule:work
@@ -72,6 +72,7 @@ To run scheduled maintenance commands on demand:
 
 ```bash
 php artisan invoices:mark-overdue
+php artisan invoices:purge-abandoned-drafts
 php artisan db:backup
 ```
 

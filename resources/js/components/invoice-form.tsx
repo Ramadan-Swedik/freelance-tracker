@@ -65,7 +65,7 @@ export function InvoiceForm({
                         name="status"
                         label="Status"
                         required
-                        hint="A pending invoice becomes overdue by itself after its due date."
+                        hint="A draft not changed for 30 days is deleted. A pending invoice becomes overdue after its due date."
                         options={statusChoices(invoice?.status).map(
                             (status) => ({
                                 value: status,
