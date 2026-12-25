@@ -24,8 +24,7 @@ import {
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { dueNote, invoiceNumber, projectLabel } from '@/lib/invoice';
-import { invoiceUrls } from '@/lib/invoice-urls';
-import { create, destroy, edit, index } from '@/routes/invoices';
+import { create, destroy, edit, index, pdf } from '@/routes/invoices';
 import type { InvoiceListItem, InvoicesIndexProps } from '@/types';
 
 type Filters = InvoicesIndexProps['filters'];
@@ -336,7 +335,7 @@ function InvoiceActions({
             <Button asChild variant="outline" size="icon">
                 {/* A file, not a page, so not a <Link>. `download` keeps the list open if it fails. */}
                 <a
-                    href={invoiceUrls.pdf(invoice.id)}
+                    href={pdf.url(invoice.id)}
                     download
                     aria-label={`Download PDF of ${number}`}
                     title="Download PDF"
