@@ -2,7 +2,6 @@ import { Head, Link } from '@inertiajs/react';
 import { FolderKanban, Plus, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddClientFirst } from '@/components/add-client-first';
-import { FilterSelect } from '@/components/filter-select';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
@@ -106,30 +105,19 @@ export default function ProjectsIndex({
 
                 {(!hasNoProjects || isFiltering) && (
                     <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <SearchField
-                                label="Search projects"
-                                placeholder="Project or client"
-                                value={filters.search}
-                                loading={loading}
-                                onChange={(search) => {
-                                    const next = { ...filters, search };
+                        <SearchField
+                            label="Search projects"
+                            placeholder="Project or client"
+                            value={filters.search}
+                            loading={loading}
+                            onChange={(search) => {
+                                const next = { ...filters, search };
 
-                                    setFilters(next);
-                                    visitAfterPause(listUrl(next));
-                                }}
-                                onSubmit={() => filterBy({})}
-                            />
-                            <FilterSelect
-                                label="Client"
-                                allLabel="All clients"
-                                options={clients}
-                                value={filters.client_id}
-                                onChange={(client_id) =>
-                                    filterBy({ client_id })
-                                }
-                            />
-                        </div>
+                                setFilters(next);
+                                visitAfterPause(listUrl(next));
+                            }}
+                            onSubmit={() => filterBy({})}
+                        />
                         <StatusFilter
                             label="Status"
                             statuses={STATUSES}

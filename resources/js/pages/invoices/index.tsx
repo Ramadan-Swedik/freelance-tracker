@@ -2,7 +2,6 @@ import { Head, Link } from '@inertiajs/react';
 import { FileDown, Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddProjectFirst } from '@/components/add-project-first';
-import { FilterSelect } from '@/components/filter-select';
 import { InvoiceStatusMenu } from '@/components/invoice-status-menu';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
@@ -23,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { dueNote, invoiceNumber, projectLabel } from '@/lib/invoice';
+import { dueNote, invoiceNumber } from '@/lib/invoice';
 import { invoiceUrls } from '@/lib/invoice-urls';
 import { create, destroy, edit, index } from '@/routes/invoices';
 import type { InvoiceListItem, InvoicesIndexProps } from '@/types';
@@ -109,33 +108,19 @@ export default function InvoicesIndex({
 
                 {(!hasNoInvoices || isFiltering) && (
                     <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <SearchField
-                                label="Search invoices"
-                                placeholder="Project, client or INV-41"
-                                value={filters.search}
-                                loading={loading}
-                                onChange={(search) => {
-                                    const next = { ...filters, search };
+                        <SearchField
+                            label="Search invoices"
+                            placeholder="Project, client or INV-41"
+                            value={filters.search}
+                            loading={loading}
+                            onChange={(search) => {
+                                const next = { ...filters, search };
 
-                                    setFilters(next);
-                                    visitAfterPause(listUrl(next));
-                                }}
-                                onSubmit={() => filterBy({})}
-                            />
-                            <FilterSelect
-                                label="Project"
-                                allLabel="All projects"
-                                options={projects.map((project) => ({
-                                    id: project.id,
-                                    name: projectLabel(project),
-                                }))}
-                                value={filters.project_id}
-                                onChange={(project_id) =>
-                                    filterBy({ project_id })
-                                }
-                            />
-                        </div>
+                                setFilters(next);
+                                visitAfterPause(listUrl(next));
+                            }}
+                            onSubmit={() => filterBy({})}
+                        />
                         <StatusFilter
                             label="Status"
                             statuses={STATUSES}
