@@ -1,6 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react';
-import { STATUS_STYLES, StatusBadge } from '@/components/status-badge';
-import { Button } from '@/components/ui/button';
+import { StatusButton, StatusControl } from '@/components/status-control';
 import { useStatusChange } from '@/hooks/use-status-change';
 import { status } from '@/routes/projects';
 import type { ProjectListItem, ProjectStatus } from '@/types';
@@ -26,17 +25,16 @@ export function ProjectStatusToggle({
     const next = OTHER[project.status];
 
     return (
-        <Button
-            ref={button}
-            variant="ghost"
-            size="sm"
-            loading={saving}
-            aria-label={`${STATUS_STYLES[project.status].label}. Mark ${project.title} as ${next}`}
-            title={`Mark as ${next}`}
-            onClick={() => change(next)}
-        >
-            <StatusBadge status={project.status} />
-            <ArrowLeftRight aria-hidden="true" />
-        </Button>
+        <StatusControl status={project.status}>
+            <StatusButton
+                ref={button}
+                loading={saving}
+                aria-label={`Mark ${project.title} as ${next}`}
+                title={`Mark as ${next}`}
+                onClick={() => change(next)}
+            >
+                <ArrowLeftRight aria-hidden="true" />
+            </StatusButton>
+        </StatusControl>
     );
 }

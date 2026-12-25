@@ -254,7 +254,7 @@ function InvoiceCards({
                 <li key={invoice.id}>
                     <Card className="h-full justify-between gap-4 p-4">
                         <div className="space-y-3 text-sm">
-                            <div className="-mr-3 flex items-center justify-between gap-3">
+                            <div className="-mr-2 flex items-center justify-between gap-3">
                                 <h2 className="text-base font-medium tabular-nums">
                                     {invoiceNumber(invoice.id)}
                                 </h2>

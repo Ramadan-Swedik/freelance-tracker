@@ -257,7 +257,7 @@ function ProjectCards({
                                 onDeleted={onDeleted}
                             />
                         </div>
-                        <div className="-ml-3">
+                        <div>
                             <ProjectStatusToggle
                                 project={project}
                                 onChanged={onStatusChanged}
