@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
-import type { UpcomingNavItem } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
@@ -21,6 +20,7 @@ import {
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as invoicesIndex } from '@/routes/invoices';
 import { index as projectsIndex } from '@/routes/projects';
 import type { NavItem } from '@/types';
 
@@ -40,11 +40,11 @@ const mainNavItems: NavItem[] = [
         href: projectsIndex(),
         icon: FolderKanban,
     },
-];
-
-// This moves into mainNavItems when its page and routes are built (#22).
-const upcomingNavItems: UpcomingNavItem[] = [
-    { title: 'Invoices', icon: ReceiptText },
+    {
+        title: 'Invoices',
+        href: invoicesIndex(),
+        icon: ReceiptText,
+    },
 ];
 
 export function AppSidebar() {
@@ -69,7 +69,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} upcoming={upcomingNavItems} />
+                <NavMain items={mainNavItems} />
             </SidebarContent>
 
             <SidebarFooter>

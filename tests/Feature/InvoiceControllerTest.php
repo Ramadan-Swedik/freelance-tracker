@@ -53,7 +53,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/index', shouldExist: false)
+                ->component('invoices/index')
                 ->where('filters.search', '')
                 ->where('filters.project_id', null)
                 ->where('filters.status', null)
@@ -99,7 +99,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.index', ['search' => 'Website']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/index', shouldExist: false)
+                ->component('invoices/index')
                 ->where('filters.search', 'Website')
                 ->where('statusCounts.all', 2)
                 ->where('statusCounts.pending', 1)
@@ -111,7 +111,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.index', ['search' => 'Noor_Studio']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/index', shouldExist: false)
+                ->component('invoices/index')
                 ->where('filters.search', 'Noor_Studio')
                 ->has('invoices.data', 1)
                 ->where('invoices.data.0.id', $underscoreClientInvoice->id)
@@ -121,7 +121,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.index', ['search' => 'INV-'.$paidInvoice->id]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/index', shouldExist: false)
+                ->component('invoices/index')
                 ->has('invoices.data', 1)
                 ->where('invoices.data.0.id', $paidInvoice->id)
             );
@@ -130,7 +130,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.index', ['project_id' => $firstProject->id, 'status' => 'pending']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/index', shouldExist: false)
+                ->component('invoices/index')
                 ->where('filters.project_id', $firstProject->id)
                 ->where('filters.status', 'pending')
                 ->where('statusCounts.all', 2)
@@ -156,7 +156,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.create'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/create', shouldExist: false)
+                ->component('invoices/create')
                 ->has('projects', 1)
                 ->where('projects.0.id', $ownProject->id)
                 ->where('projects.0.title', 'Own Project')
@@ -251,7 +251,7 @@ class InvoiceControllerTest extends TestCase
             ->get(route('invoices.edit', $invoice))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('invoices/edit', shouldExist: false)
+                ->component('invoices/edit')
                 ->where('invoice.id', $invoice->id)
                 ->where('invoice.amount', '450.250')
                 ->where('invoice.due_date', '2026-12-10')
