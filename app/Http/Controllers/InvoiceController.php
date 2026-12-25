@@ -33,12 +33,12 @@ class InvoiceController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $search = trim($request->string('search')->toString());
+        $search = $this->textFilter($request, 'search');
 
         $projectIdParam = $request->query('project_id');
         $projectId = is_numeric($projectIdParam) && (int) $projectIdParam > 0 ? (int) $projectIdParam : null;
 
-        $statusParam = $request->string('status')->toString();
+        $statusParam = $this->textFilter($request, 'status');
         $status = in_array($statusParam, ['draft', 'pending', 'paid', 'overdue'], true) ? $statusParam : null;
 
         $baseQuery = Invoice::query()->forUser($user);

@@ -27,12 +27,12 @@ class ProjectController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $search = trim($request->string('search')->toString());
+        $search = $this->textFilter($request, 'search');
 
         $clientIdParam = $request->query('client_id');
         $clientId = is_numeric($clientIdParam) && (int) $clientIdParam > 0 ? (int) $clientIdParam : null;
 
-        $statusParam = $request->string('status')->toString();
+        $statusParam = $this->textFilter($request, 'status');
         $status = in_array($statusParam, ['active', 'completed'], true) ? $statusParam : null;
 
         $baseQuery = Project::query()->forUser($user);
