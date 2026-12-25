@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { FileDown, Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddProjectFirst } from '@/components/add-project-first';
+import { DueDate } from '@/components/due-date';
 import { InvoiceStatusMenu } from '@/components/invoice-status-menu';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
@@ -17,14 +18,13 @@ import { Card } from '@/components/ui/card';
 import { TableRow } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { dueNote, invoiceNumber } from '@/lib/invoice';
+import { INVOICE_STATUSES, invoiceNumber } from '@/lib/invoice';
 import { create, destroy, edit, index, pdf } from '@/routes/invoices';
 import type { InvoiceListItem, InvoicesIndexProps } from '@/types';
 
 type Filters = InvoicesIndexProps['filters'];
 
 const NO_FILTERS: Filters = { search: '', project_id: null, status: null };
-const STATUSES = ['draft', 'pending', 'paid', 'overdue'] as const;
 
 function listUrl({ search, project_id, status }: Filters) {
     const query = new URLSearchParams();
@@ -117,7 +117,7 @@ export default function InvoicesIndex({
                         />
                         <StatusFilter
                             label="Status"
-                            statuses={STATUSES}
+                            statuses={INVOICE_STATUSES}
                             counts={statusCounts}
                             value={filters.status}
                             onChange={(status) => filterBy({ status })}
@@ -271,17 +271,6 @@ function InvoiceCards({
                 </li>
             ))}
         </ul>
-    );
-}
-
-function DueDate({ invoice }: { invoice: InvoiceListItem }) {
-    const note = dueNote(invoice);
-
-    return (
-        <div className="tabular-nums">
-            <time dateTime={invoice.due_date}>{invoice.due_date}</time>
-            {note && <div className="text-muted-foreground">{note}</div>}
-        </div>
     );
 }
 

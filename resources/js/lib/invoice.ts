@@ -1,6 +1,14 @@
 import { countOf } from '@/lib/delete-warning';
 import type { Invoice, InvoiceStatus, ProjectOption } from '@/types';
 
+/** Every status, in the order the pages show them. */
+export const INVOICE_STATUSES = [
+    'draft',
+    'pending',
+    'paid',
+    'overdue',
+] as const;
+
 /** 41 → "INV-41". */
 export function invoiceNumber(id: number) {
     return `INV-${id}`;
