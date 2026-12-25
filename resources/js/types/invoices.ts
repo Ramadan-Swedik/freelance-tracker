@@ -62,7 +62,7 @@ export type InvoicesIndexProps = {
      * status filter. Every status is present, 0 included.
      */
     statusCounts: Record<'all' | InvoiceStatus, number>;
-    /** Every project of the freelancer, by title, for the project filter. */
+    /** Every project of the freelancer, by title. An empty list makes the page ask for a project first. */
     projects: ProjectOption[];
 };
 

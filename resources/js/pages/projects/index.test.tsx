@@ -54,7 +54,7 @@ describe('projects list', () => {
         expect(html).toContain('Website Redesign');
         expect(html).toContain('Al-Madar Digital');
         expect(html).toContain(
-            'aria-label="Active. Mark Website Redesign as completed"',
+            'aria-label="Mark Website Redesign as completed"',
         );
         expect(html).toContain('href="/projects/4/edit"');
         expect(html).toContain('aria-label="Delete Website Redesign"');
@@ -62,7 +62,7 @@ describe('projects list', () => {
 
     it('offers to make a completed project active again', () => {
         expect(render([{ ...project, status: 'completed' }], {})).toContain(
-            'aria-label="Completed. Mark Website Redesign as active"',
+            'aria-label="Mark Website Redesign as active"',
         );
     });
 

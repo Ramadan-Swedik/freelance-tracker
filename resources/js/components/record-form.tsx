@@ -56,7 +56,7 @@ export function RecordForm<Fields extends object>({
             onNetworkError={fail}
         >
             {({ processing, errors }) => (
-                <Card className="max-w-2xl">
+                <Card>
                     <CardContent className="grid grid-cols-1 gap-6">
                         {notSaved && (
                             <Alert variant="destructive">

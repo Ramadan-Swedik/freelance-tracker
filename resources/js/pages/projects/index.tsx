@@ -2,28 +2,21 @@ import { Head, Link } from '@inertiajs/react';
 import { FolderKanban, Plus, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddClientFirst } from '@/components/add-client-first';
-import { FilterSelect } from '@/components/filter-select';
+import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
-import { LoadError } from '@/components/load-error';
+import { ListCell, ListTable } from '@/components/list-table';
+import type { ListColumn } from '@/components/list-table';
 import { ProjectStatusToggle } from '@/components/project-status-toggle';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
 import { StatusFilter } from '@/components/status-filter';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableRow } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
 import { create, destroy, edit, index } from '@/routes/projects';
-import { cn } from '@/lib/utils';
 import type { ProjectListItem, ProjectsIndexProps } from '@/types';
 
 type Filters = ProjectsIndexProps['filters'];
@@ -107,30 +100,19 @@ export default function ProjectsIndex({
 
                 {(!hasNoProjects || isFiltering) && (
                     <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <SearchField
-                                label="Search projects"
-                                placeholder="Project or client"
-                                value={filters.search}
-                                loading={loading}
-                                onChange={(search) => {
-                                    const next = { ...filters, search };
+                        <SearchField
+                            label="Search projects"
+                            placeholder="Project or client"
+                            value={filters.search}
+                            loading={loading}
+                            onChange={(search) => {
+                                const next = { ...filters, search };
 
-                                    setFilters(next);
-                                    visitAfterPause(listUrl(next));
-                                }}
-                                onSubmit={() => filterBy({})}
-                            />
-                            <FilterSelect
-                                label="Client"
-                                allLabel="All clients"
-                                options={clients}
-                                value={filters.client_id}
-                                onChange={(client_id) =>
-                                    filterBy({ client_id })
-                                }
-                            />
-                        </div>
+                                setFilters(next);
+                                visitAfterPause(listUrl(next));
+                            }}
+                            onSubmit={() => filterBy({})}
+                        />
                         <StatusFilter
                             label="Status"
                             statuses={STATUSES}
@@ -141,58 +123,44 @@ export default function ProjectsIndex({
                     </div>
                 )}
 
-                <p role="status" className="sr-only">
-                    {!loading &&
-                        !failed &&
-                        `${countOf(projects.total, 'project')} found`}
-                </p>
-
-                {failed ? (
-                    <LoadError
-                        what="projects"
-                        retrying={loading}
-                        onRetry={retry}
-                    />
-                ) : (
-                    <div
-                        aria-busy={loading}
-                        className={cn(
-                            'flex flex-col gap-4 transition-opacity',
-                            loading && 'opacity-60',
-                        )}
-                    >
-                        {hasNoProjects ? (
-                            <NoProjectsYet hasClients={clients.length > 0} />
-                        ) : projects.data.length === 0 ? (
-                            <ListEmpty
-                                icon={SearchX}
-                                title="No projects found"
-                                description={
-                                    listUrl(applied) === index.url()
-                                        ? 'There are no projects on this page.'
-                                        : 'No project matches this search and these filters.'
-                                }
+                <ListBody
+                    what="projects"
+                    found={countOf(projects.total, 'project')}
+                    loading={loading}
+                    failed={failed}
+                    onRetry={retry}
+                >
+                    {hasNoProjects ? (
+                        <NoProjectsYet hasClients={clients.length > 0} />
+                    ) : projects.data.length === 0 ? (
+                        <ListEmpty
+                            icon={SearchX}
+                            title="No projects found"
+                            description={
+                                listUrl(applied) === index.url()
+                                    ? 'There are no projects on this page.'
+                                    : 'No project matches this search and these filters.'
+                            }
+                        >
+                            <Button
+                                variant="outline"
+                                onClick={() => filterBy(NO_FILTERS)}
                             >
-                                <Button
-                                    variant="outline"
-                                    onClick={() => filterBy(NO_FILTERS)}
-                                >
-                                    Show all projects
-                                </Button>
-                            </ListEmpty>
-                        ) : (
-                            <>
-                                <ProjectsTable {...rows} />
-                                <ProjectCards {...rows} />
-                                <ListPagination
-                                    page={projects}
-                                    label="Projects pages"
-                                    onVisit={visit}
-                                />
-                            </>
-                        )}
-                    </div>
-                )}
+                                Show all projects
+                            </Button>
+                        </ListEmpty>
+                    ) : (
+                        <>
+                            <ProjectsTable {...rows} />
+                            <ProjectCards {...rows} />
+                            <ListPagination
+                                page={projects}
+                                label="Projects pages"
+                                onVisit={visit}
+                            />
+                        </>
+                    )}
+                </ListBody>
             </div>
         </>
     );
@@ -204,68 +172,57 @@ type ProjectRowsProps = {
     onStatusChanged: () => void;
 };
 
-/** From 768px up. */
+const COLUMNS: ListColumn[] = [
+    { label: 'Title' },
+    { label: 'Client' },
+    { label: 'Status', width: 'w-44' },
+    { label: 'Invoices', width: 'w-28', align: 'right' },
+    { label: 'Actions', width: 'w-32', align: 'right' },
+];
+
+/** From 1024px up: with the sidebar open, these columns need that much. */
 function ProjectsTable({
     projects,
     onDeleted,
     onStatusChanged,
 }: ProjectRowsProps) {
     return (
-        <Card className="hidden overflow-hidden py-0 md:block">
-            <Table>
-                <TableHeader className="bg-muted">
-                    <TableRow>
-                        <TableHead className="px-4">Title</TableHead>
-                        <TableHead className="px-4">Client</TableHead>
-                        <TableHead className="px-4">Status</TableHead>
-                        <TableHead className="px-4 text-right">
-                            Invoices
-                        </TableHead>
-                        <TableHead className="px-4 text-right">
-                            Actions
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {projects.map((project) => (
-                        <TableRow key={project.id}>
-                            <TableCell className="px-4 py-3 font-medium wrap-anywhere whitespace-normal">
-                                {project.title}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal text-muted-foreground">
-                                {project.client.name}
-                            </TableCell>
-                            <TableCell className="px-1 py-3">
-                                <ProjectStatusToggle
-                                    project={project}
-                                    onChanged={onStatusChanged}
-                                />
-                            </TableCell>
-                            <TableCell className="px-4 py-3 text-right tabular-nums">
-                                {project.invoices_count}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 text-right">
-                                <ProjectActions
-                                    project={project}
-                                    onDeleted={onDeleted}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </Card>
+        <ListTable columns={COLUMNS} className="lg:block">
+            {projects.map((project) => (
+                <TableRow key={project.id}>
+                    <ListCell className="font-medium">{project.title}</ListCell>
+                    <ListCell className="text-muted-foreground">
+                        {project.client.name}
+                    </ListCell>
+                    <ListCell>
+                        <ProjectStatusToggle
+                            project={project}
+                            onChanged={onStatusChanged}
+                        />
+                    </ListCell>
+                    <ListCell className="text-right tabular-nums">
+                        {project.invoices_count}
+                    </ListCell>
+                    <ListCell className="text-right">
+                        <ProjectActions
+                            project={project}
+                            onDeleted={onDeleted}
+                        />
+                    </ListCell>
+                </TableRow>
+            ))}
+        </ListTable>
     );
 }
 
-/** Below 768px, where a table would scroll sideways. */
+/** Below 1024px, where a table would scroll sideways. */
 function ProjectCards({
     projects,
     onDeleted,
     onStatusChanged,
 }: ProjectRowsProps) {
     return (
-        <ul className="flex flex-col gap-3 md:hidden">
+        <ul className="flex flex-col gap-3 lg:hidden">
             {projects.map((project) => (
                 <li key={project.id}>
                     <Card className="gap-3 p-4">
@@ -284,7 +241,7 @@ function ProjectCards({
                                 onDeleted={onDeleted}
                             />
                         </div>
-                        <div className="-ml-3">
+                        <div>
                             <ProjectStatusToggle
                                 project={project}
                                 onChanged={onStatusChanged}

@@ -1,24 +1,18 @@
 import { Head, Link } from '@inertiajs/react';
 import { Plus, SearchX, Users } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
 import { ListPagination } from '@/components/list-pagination';
-import { LoadError } from '@/components/load-error';
+import { ListCell, ListTable } from '@/components/list-table';
+import type { ListColumn } from '@/components/list-table';
 import { RowActions } from '@/components/row-actions';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableRow } from '@/components/ui/table';
 import { useListVisit } from '@/hooks/use-list-visit';
 import { countOf, deleteWarning } from '@/lib/delete-warning';
-import { cn } from '@/lib/utils';
 import { create, destroy, edit, index } from '@/routes/clients';
 import type { ClientListItem, ClientsIndexProps } from '@/types';
 
@@ -75,52 +69,38 @@ export default function ClientsIndex({ clients, filters }: ClientsIndexProps) {
                     />
                 )}
 
-                <p role="status" className="sr-only">
-                    {!loading &&
-                        !failed &&
-                        `${countOf(clients.total, 'client')} found`}
-                </p>
-
-                {failed ? (
-                    <LoadError
-                        what="clients"
-                        retrying={loading}
-                        onRetry={retry}
-                    />
-                ) : (
-                    <div
-                        aria-busy={loading}
-                        className={cn(
-                            'flex flex-col gap-4 transition-opacity',
-                            loading && 'opacity-60',
-                        )}
-                    >
-                        {isNewFreelancer ? (
-                            <NoClientsYet />
-                        ) : clients.data.length === 0 ? (
-                            <NothingFound
-                                search={filters.search}
-                                onClear={clearSearch}
+                <ListBody
+                    what="clients"
+                    found={countOf(clients.total, 'client')}
+                    loading={loading}
+                    failed={failed}
+                    onRetry={retry}
+                >
+                    {isNewFreelancer ? (
+                        <NoClientsYet />
+                    ) : clients.data.length === 0 ? (
+                        <NothingFound
+                            search={filters.search}
+                            onClear={clearSearch}
+                        />
+                    ) : (
+                        <>
+                            <ClientsTable
+                                clients={clients.data}
+                                onDeleted={afterDelete}
                             />
-                        ) : (
-                            <>
-                                <ClientsTable
-                                    clients={clients.data}
-                                    onDeleted={afterDelete}
-                                />
-                                <ClientCards
-                                    clients={clients.data}
-                                    onDeleted={afterDelete}
-                                />
-                                <ListPagination
-                                    page={clients}
-                                    label="Clients pages"
-                                    onVisit={visit}
-                                />
-                            </>
-                        )}
-                    </div>
-                )}
+                            <ClientCards
+                                clients={clients.data}
+                                onDeleted={afterDelete}
+                            />
+                            <ListPagination
+                                page={clients}
+                                label="Clients pages"
+                                onVisit={visit}
+                            />
+                        </>
+                    )}
+                </ListBody>
             </div>
         </>
     );
@@ -131,62 +111,50 @@ type ClientRowsProps = {
     onDeleted: () => void;
 };
 
-/** From 768px up. */
+const COLUMNS: ListColumn[] = [
+    { label: 'Name' },
+    { label: 'Email' },
+    { label: 'Phone', width: 'w-44' },
+    { label: 'Projects', width: 'w-28', align: 'right' },
+    { label: 'Actions', width: 'w-32', align: 'right' },
+];
+
+/** From 1024px up: with the sidebar open, these columns need that much. */
 function ClientsTable({ clients, onDeleted }: ClientRowsProps) {
     return (
-        <Card className="hidden overflow-hidden py-0 md:block">
-            <Table>
-                <TableHeader className="bg-muted">
-                    <TableRow>
-                        <TableHead className="px-4">Name</TableHead>
-                        <TableHead className="px-4">Email</TableHead>
-                        <TableHead className="px-4">Phone</TableHead>
-                        <TableHead className="px-4 text-right">
-                            Projects
-                        </TableHead>
-                        <TableHead className="px-4 text-right">
-                            Actions
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {clients.map((client) => (
-                        <TableRow key={client.id}>
-                            <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal">
-                                <div className="font-medium">{client.name}</div>
-                                {client.company && (
-                                    <div className="text-muted-foreground">
-                                        {client.company}
-                                    </div>
-                                )}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 wrap-anywhere whitespace-normal text-muted-foreground">
-                                <OrNone value={client.email} />
-                            </TableCell>
-                            <TableCell className="px-4 py-3 tabular-nums">
-                                <OrNone value={client.phone} />
-                            </TableCell>
-                            <TableCell className="px-4 py-3 text-right tabular-nums">
-                                {client.projects_count}
-                            </TableCell>
-                            <TableCell className="px-4 py-3 text-right">
-                                <ClientActions
-                                    client={client}
-                                    onDeleted={onDeleted}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </Card>
+        <ListTable columns={COLUMNS} className="lg:block">
+            {clients.map((client) => (
+                <TableRow key={client.id}>
+                    <ListCell>
+                        <div className="font-medium">{client.name}</div>
+                        {client.company && (
+                            <div className="text-muted-foreground">
+                                {client.company}
+                            </div>
+                        )}
+                    </ListCell>
+                    <ListCell className="text-muted-foreground">
+                        <OrNone value={client.email} />
+                    </ListCell>
+                    <ListCell className="tabular-nums">
+                        <OrNone value={client.phone} />
+                    </ListCell>
+                    <ListCell className="text-right tabular-nums">
+                        {client.projects_count}
+                    </ListCell>
+                    <ListCell className="text-right">
+                        <ClientActions client={client} onDeleted={onDeleted} />
+                    </ListCell>
+                </TableRow>
+            ))}
+        </ListTable>
     );
 }
 
-/** Below 768px, where a table would scroll sideways. */
+/** Below 1024px, where a table would scroll sideways. */
 function ClientCards({ clients, onDeleted }: ClientRowsProps) {
     return (
-        <ul className="flex flex-col gap-3 md:hidden">
+        <ul className="flex flex-col gap-3 lg:hidden">
             {clients.map((client) => (
                 <li key={client.id}>
                     <Card className="flex-row items-start justify-between gap-3 p-4">

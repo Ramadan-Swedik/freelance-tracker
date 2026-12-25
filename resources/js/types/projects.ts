@@ -53,7 +53,7 @@ export type ProjectsIndexProps = {
      * search and the client filter but not the status filter. Every status is present, 0 included.
      */
     statusCounts: Record<'all' | ProjectStatus, number>;
-    /** Every client of the freelancer, by name, for the client filter. */
+    /** Every client of the freelancer, by name. An empty list makes the page ask for a client first. */
     clients: ClientOption[];
 };
 
