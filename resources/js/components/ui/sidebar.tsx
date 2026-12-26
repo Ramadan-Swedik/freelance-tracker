@@ -194,6 +194,11 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onCloseAutoFocus={(event) => {
+            // The sheet has no SheetTrigger to return to, so send focus back to our own menu button.
+            event.preventDefault()
+            document.querySelector<HTMLElement>('[data-sidebar="trigger"]')?.focus()
+          }}
         >
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>

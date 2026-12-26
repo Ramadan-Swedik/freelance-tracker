@@ -15,6 +15,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { errorProps } from '@/lib/error-props';
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -27,7 +28,7 @@ export default function DeleteUser() {
                 description="Delete your account and all of its resources"
             />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+                <div className="relative space-y-0.5 text-red-700 dark:text-red-100">
                     <p className="font-medium">Warning</p>
                     <p className="text-sm">
                         Please proceed with caution, this cannot be undone.
@@ -79,9 +80,16 @@ export default function DeleteUser() {
                                             ref={passwordInput}
                                             placeholder="Password"
                                             autoComplete="current-password"
+                                            {...errorProps(
+                                                'password',
+                                                errors.password,
+                                            )}
                                         />
 
-                                        <InputError message={errors.password} />
+                                        <InputError
+                                            id="password-error"
+                                            message={errors.password}
+                                        />
                                     </div>
 
                                     <DialogFooter className="gap-2">

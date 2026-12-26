@@ -40,6 +40,10 @@ pre-commit:
           glob: '*.{php,ts,tsx}'
           run: php artisan test --compact
 
+        - name: front-end tests
+          glob: '*.{ts,tsx}'
+          run: npm test
+
 commit-msg:
     jobs:
         - name: message shape

@@ -1,0 +1,302 @@
+import { Head, Link } from '@inertiajs/react';
+import { FolderKanban, Plus, SearchX } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { AddClientFirst } from '@/components/add-client-first';
+import { ListBody } from '@/components/list-body';
+import { ListEmpty } from '@/components/list-empty';
+import { ListPagination } from '@/components/list-pagination';
+import { ListCell, ListTable } from '@/components/list-table';
+import type { ListColumn } from '@/components/list-table';
+import { ProjectStatusToggle } from '@/components/project-status-toggle';
+import { RowActions } from '@/components/row-actions';
+import { SearchField } from '@/components/search-field';
+import { StatusFilter } from '@/components/status-filter';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { TableRow } from '@/components/ui/table';
+import { useListVisit } from '@/hooks/use-list-visit';
+import { countOf, deleteWarning } from '@/lib/delete-warning';
+import { create, destroy, edit, index } from '@/routes/projects';
+import type { ProjectListItem, ProjectsIndexProps } from '@/types';
+
+type Filters = ProjectsIndexProps['filters'];
+
+const NO_FILTERS: Filters = { search: '', client_id: null, status: null };
+const STATUSES = ['active', 'completed'] as const;
+
+function listUrl({ search, client_id, status }: Filters) {
+    const query = new URLSearchParams();
+
+    if (search.trim()) {
+        query.set('search', search.trim());
+    }
+
+    if (client_id !== null) {
+        query.set('client_id', String(client_id));
+    }
+
+    if (status) {
+        query.set('status', status);
+    }
+
+    return query.size ? `${index.url()}?${query}` : index.url();
+}
+
+export default function ProjectsIndex({
+    projects,
+    filters: applied,
+    statusCounts,
+    clients,
+}: ProjectsIndexProps) {
+    // What the user picked. It can be ahead of `applied`, the filters of the rows on screen.
+    const [filters, setFilters] = useState(applied);
+    const { loading, failed, visit, visitAfterPause, retry } = useListVisit();
+    const heading = useRef<HTMLHeadingElement>(null);
+
+    const hasNoProjects =
+        projects.total === 0 && listUrl(applied) === index.url();
+    const isFiltering = listUrl(filters) !== index.url();
+
+    function filterBy(change: Partial<Filters>) {
+        const next = { ...filters, ...change };
+
+        setFilters(next);
+        visit(listUrl(next), { replace: true });
+    }
+
+    // The server answers a delete with the full list, and the deleted row's button is gone.
+    function afterDelete() {
+        setFilters(NO_FILTERS);
+        heading.current?.focus();
+    }
+
+    // Under "Active", a project marked as completed leaves the list, and its button with it.
+    function afterStatusChange() {
+        if (applied.status) {
+            heading.current?.focus();
+        }
+    }
+
+    const rows = {
+        projects: projects.data,
+        onDeleted: afterDelete,
+        onStatusChanged: afterStatusChange,
+    };
+
+    return (
+        <>
+            <Head title="Projects" />
+            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h1
+                        ref={heading}
+                        tabIndex={-1}
+                        className="text-xl font-semibold tracking-tight text-heading outline-none"
+                    >
+                        Projects
+                    </h1>
+                    {!hasNoProjects && <NewProjectButton label="New project" />}
+                </div>
+
+                {(!hasNoProjects || isFiltering) && (
+                    <div className="flex flex-col gap-4">
+                        <SearchField
+                            label="Search projects"
+                            placeholder="Project or client"
+                            value={filters.search}
+                            loading={loading}
+                            onChange={(search) => {
+                                const next = { ...filters, search };
+
+                                setFilters(next);
+                                visitAfterPause(listUrl(next));
+                            }}
+                            onSubmit={() => filterBy({})}
+                        />
+                        <StatusFilter
+                            label="Status"
+                            statuses={STATUSES}
+                            counts={statusCounts}
+                            value={filters.status}
+                            onChange={(status) => filterBy({ status })}
+                        />
+                    </div>
+                )}
+
+                <ListBody
+                    what="projects"
+                    found={countOf(projects.total, 'project')}
+                    loading={loading}
+                    failed={failed}
+                    onRetry={retry}
+                >
+                    {hasNoProjects ? (
+                        <NoProjectsYet hasClients={clients.length > 0} />
+                    ) : projects.data.length === 0 ? (
+                        <ListEmpty
+                            icon={SearchX}
+                            title="No projects found"
+                            description={
+                                listUrl(applied) === index.url()
+                                    ? 'There are no projects on this page.'
+                                    : 'No project matches this search and these filters.'
+                            }
+                        >
+                            <Button
+                                variant="outline"
+                                onClick={() => filterBy(NO_FILTERS)}
+                            >
+                                Show all projects
+                            </Button>
+                        </ListEmpty>
+                    ) : (
+                        <>
+                            <ProjectsTable {...rows} />
+                            <ProjectCards {...rows} />
+                            <ListPagination
+                                page={projects}
+                                label="Projects pages"
+                                onVisit={visit}
+                            />
+                        </>
+                    )}
+                </ListBody>
+            </div>
+        </>
+    );
+}
+
+type ProjectRowsProps = {
+    projects: ProjectListItem[];
+    onDeleted: () => void;
+    onStatusChanged: () => void;
+};
+
+const COLUMNS: ListColumn[] = [
+    { label: 'Title' },
+    { label: 'Client' },
+    { label: 'Status', width: 'w-44' },
+    { label: 'Invoices', width: 'w-28', align: 'right' },
+    { label: 'Actions', width: 'w-32', align: 'right' },
+];
+
+/** From 1024px up: with the sidebar open, these columns need that much. */
+function ProjectsTable({
+    projects,
+    onDeleted,
+    onStatusChanged,
+}: ProjectRowsProps) {
+    return (
+        <ListTable columns={COLUMNS} className="lg:block">
+            {projects.map((project) => (
+                <TableRow key={project.id}>
+                    <ListCell className="font-medium">{project.title}</ListCell>
+                    <ListCell className="text-muted-foreground">
+                        {project.client.name}
+                    </ListCell>
+                    <ListCell>
+                        <ProjectStatusToggle
+                            project={project}
+                            onChanged={onStatusChanged}
+                        />
+                    </ListCell>
+                    <ListCell className="text-right tabular-nums">
+                        {project.invoices_count}
+                    </ListCell>
+                    <ListCell className="text-right">
+                        <ProjectActions
+                            project={project}
+                            onDeleted={onDeleted}
+                        />
+                    </ListCell>
+                </TableRow>
+            ))}
+        </ListTable>
+    );
+}
+
+/** Below 1024px, where a table would scroll sideways. */
+function ProjectCards({
+    projects,
+    onDeleted,
+    onStatusChanged,
+}: ProjectRowsProps) {
+    return (
+        <ul className="flex flex-col gap-3 lg:hidden">
+            {projects.map((project) => (
+                <li key={project.id}>
+                    <Card className="gap-3 p-4">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 space-y-1 text-sm wrap-anywhere">
+                                <h2 className="text-base font-medium">
+                                    {project.title}
+                                </h2>
+                                <p>{project.client.name}</p>
+                                <p className="text-muted-foreground">
+                                    {countOf(project.invoices_count, 'invoice')}
+                                </p>
+                            </div>
+                            <ProjectActions
+                                project={project}
+                                onDeleted={onDeleted}
+                            />
+                        </div>
+                        <div>
+                            <ProjectStatusToggle
+                                project={project}
+                                onChanged={onStatusChanged}
+                            />
+                        </div>
+                    </Card>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function ProjectActions({
+    project,
+    onDeleted,
+}: {
+    project: ProjectListItem;
+    onDeleted: () => void;
+}) {
+    return (
+        <RowActions
+            name={project.title}
+            editUrl={edit.url(project.id)}
+            deleteUrl={destroy.url(project.id)}
+            warning={deleteWarning({ invoice: project.invoices_count })}
+            onDeleted={onDeleted}
+        />
+    );
+}
+
+function NewProjectButton({ label }: { label: string }) {
+    return (
+        <Button asChild>
+            <Link href={create.url()}>
+                <Plus aria-hidden="true" />
+                {label}
+            </Link>
+        </Button>
+    );
+}
+
+function NoProjectsYet({ hasClients }: { hasClients: boolean }) {
+    return hasClients ? (
+        <ListEmpty
+            icon={FolderKanban}
+            title="No projects yet"
+            description="Add your first project, then create invoices for it."
+        >
+            <NewProjectButton label="Add your first project" />
+        </ListEmpty>
+    ) : (
+        <AddClientFirst />
+    );
+}
+
+ProjectsIndex.layout = {
+    breadcrumbs: [{ title: 'Projects', href: index() }],
+};
