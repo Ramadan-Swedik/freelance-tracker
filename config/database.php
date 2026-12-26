@@ -181,4 +181,8 @@ return [
 
     ],
 
+    'backup' => [
+        'dump_binary' => env('DB_DUMP_BINARY'),
+    ],
+
 ];

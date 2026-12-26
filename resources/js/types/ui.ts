@@ -18,4 +18,6 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    /** Plays the opening: the logo flies from the middle to the top left, then the name fades in. */
+    intro?: boolean;
 };

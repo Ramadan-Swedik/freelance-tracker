@@ -71,8 +71,9 @@ A PR merges only when CI ("Checks" and "PR shape") is green.
   label or state changes.
 - **Design lives in tokens.** No hex colours inside a component and no raw bracket values like
   `text-[17px]`: use the theme variables and Tailwind's scale (spacing in 4px steps).
-- **Money goes through one helper.** Amounts are stored in USD with 2 decimals. LYD is shown at the
-  parallel-market rate with 3 decimals. Never format money by hand in a component.
+- **Money goes through one helper.** Amounts are in LYD, stored as `decimal(12,3)` and shown with
+  3 decimals (1,250.500 د.ل). Never format money by hand in a component, so adding USD later means
+  changing one helper.
 - **Every list that loads has three states**: loading, empty, and error. Error text says what happened
   and gives one next step, never "Oops".
 - **Semantic HTML and access.** One `h1` per page, every button and input named, usable with the
