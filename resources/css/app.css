@@ -157,6 +157,9 @@
 }
 
 .dark {
+    /* The sign-in pages are dark on a light device too: without this, autofilled boxes turn white. */
+    color-scheme: dark;
+
     --galaxy-core: #18204d;
     --galaxy-middle: var(--brand-navy);
     --galaxy-edge: #05060b;
