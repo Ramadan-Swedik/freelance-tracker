@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceStatusRequest;
+use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
 use App\Support\InvoicePdfFilename;
+use App\Support\LikePattern;
 use App\Support\Money;
 use App\Support\PdfText;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -48,17 +50,28 @@ class InvoiceController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%'.$search.'%';
             $invoiceIdSearch = preg_match('/^(?:inv-?)?(\d+)$/i', $search, $matches) === 1
                 ? (int) $matches[1]
                 : null;
 
             $baseQuery->where(
                 /** @param Builder<Invoice> $searchQuery */
-                function (Builder $searchQuery) use ($like, $invoiceIdSearch): void {
+                function (Builder $searchQuery) use ($search, $invoiceIdSearch): void {
                     $searchQuery
-                        ->whereRelation('project', 'title', 'like', $like)
-                        ->orWhereRelation('project.client', 'name', 'like', $like);
+                        ->whereHas(
+                            'project',
+                            /** @param Builder<Project> $projectQuery */
+                            function (Builder $projectQuery) use ($search): void {
+                                LikePattern::whereContains($projectQuery, 'title', $search);
+                            }
+                        )
+                        ->orWhereHas(
+                            'project.client',
+                            /** @param Builder<Client> $clientQuery */
+                            function (Builder $clientQuery) use ($search): void {
+                                LikePattern::whereContains($clientQuery, 'name', $search);
+                            }
+                        );
 
                     if ($invoiceIdSearch !== null) {
                         $searchQuery->orWhere('invoices.id', $invoiceIdSearch);

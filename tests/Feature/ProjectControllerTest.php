@@ -300,4 +300,60 @@ class ProjectControllerTest extends TestCase
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
         $this->assertDatabaseMissing('invoices', ['id' => $invoice->id]);
     }
+
+    public function test_search_escapes_sql_like_wildcards_literally(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::factory()->for($user)->create(['name' => 'Al-Madar Digital']);
+
+        Project::factory()->for($client)->create(['title' => 'Corporate Website Redesign']);
+
+        // No project or client contains literal % or _ yet
+        $this->actingAs($user)
+            ->get(route('projects.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/index')
+                ->has('projects.data', 0)
+            );
+
+        $this->actingAs($user)
+            ->get(route('projects.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/index')
+                ->has('projects.data', 0)
+            );
+
+        $percentProject = Project::factory()->for($client)->create(['title' => '50% Deposit Milestone']);
+        $underscoreProject = Project::factory()->for($client)->create(['title' => 'phase_1 Launch']);
+
+        $this->actingAs($user)
+            ->get(route('projects.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/index')
+                ->has('projects.data', 1)
+                ->where('projects.data.0.id', $percentProject->id)
+            );
+
+        $this->actingAs($user)
+            ->get(route('projects.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/index')
+                ->has('projects.data', 1)
+                ->where('projects.data.0.id', $underscoreProject->id)
+            );
+
+        // Normal substring search still works
+        $this->actingAs($user)
+            ->get(route('projects.index', ['search' => 'Redesign']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('projects/index')
+                ->has('projects.data', 1)
+                ->where('projects.data.0.title', 'Corporate Website Redesign')
+            );
+    }
 }

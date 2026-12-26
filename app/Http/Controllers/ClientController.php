@@ -6,6 +6,7 @@ use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
 use App\Models\User;
+use App\Support\LikePattern;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,15 +32,12 @@ class ClientController extends Controller
             ->withCount(['projects', 'invoices']);
 
         if ($search !== '') {
-            $like = '%'.$search.'%';
-
             $query->where(
                 /** @param Builder<Client> $searchQuery */
-                function (Builder $searchQuery) use ($like): void {
-                    $searchQuery
-                        ->where('name', 'like', $like)
-                        ->orWhere('email', 'like', $like)
-                        ->orWhere('phone', 'like', $like);
+                function (Builder $searchQuery) use ($search): void {
+                    LikePattern::whereContains($searchQuery, 'name', $search);
+                    LikePattern::orWhereContains($searchQuery, 'email', $search);
+                    LikePattern::orWhereContains($searchQuery, 'phone', $search);
                 }
             );
         }
