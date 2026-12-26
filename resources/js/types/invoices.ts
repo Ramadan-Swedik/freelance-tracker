@@ -14,7 +14,10 @@ import type { InvoiceStatus } from './status';
  *   destroy DELETE /invoices/{invoice}                          → redirect to index
  * and two more, named `invoices.status` and `invoices.pdf`:
  *   PATCH /invoices/{invoice}/status with `InvoiceStatusForm`   → back(), so the filters stay
- *   GET   /invoices/{invoice}/pdf                               → downloads `INV-41.pdf`
+ *   GET   /invoices/{invoice}/pdf                               → downloads the PDF
+ *
+ * The PDF's name is the project, the purpose when there is one, and the number:
+ * `Website Redesign - First payment - INV-41.pdf` (#51).
  *
  * The PDF is a file, not an Inertia page, so the button is a plain <a>, not a <Link>.
  *
@@ -31,6 +34,8 @@ export type ProjectOption = Pick<Project, 'id' | 'title'> & {
 export type Invoice = {
     id: number;
     project_id: number;
+    /** What the invoice is for, "First payment", or null. */
+    purpose: string | null;
     /** LYD with 3 decimals, "1250.500": cast `decimal:3`. Shown through `<Money>`. */
     amount: string;
     /** "2026-12-22": cast `date:Y-m-d`. A plain `date` cast would send a time and a time zone too. */
@@ -79,7 +84,8 @@ export type InvoicesEditProps = {
 
 /**
  * What the add and edit forms send. Rules (#19): project_id required and one of the freelancer's own
- * projects (null only while nothing is picked); amount required, 0 to 999999999.999, at most 3
+ * projects (null only while nothing is picked); purpose optional, at most 255 characters, and an empty
+ * one is saved as null (#51); amount required, 0 to 999999999.999, at most 3
  * decimals, no thousands separators; due_date required, "2026-12-22"; status required, any of the four.
  *
  * The form offers Draft, Pending and Paid, and Overdue only when the invoice already is: the nightly
@@ -87,6 +93,7 @@ export type InvoicesEditProps = {
  */
 export type InvoiceForm = {
     project_id: number | null;
+    purpose: string;
     amount: string;
     due_date: string;
     status: InvoiceStatus;

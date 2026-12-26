@@ -15,6 +15,7 @@ vi.mock('@inertiajs/react', () => ({
 const invoice: InvoiceListItem = {
     id: 41,
     project_id: 4,
+    purpose: 'First payment',
     amount: '1250.500',
     due_date: '2026-12-22',
     status: 'pending',
@@ -57,12 +58,13 @@ function render(data: InvoiceListItem[], props: Partial<InvoicesIndexProps>) {
 }
 
 describe('invoices list', () => {
-    it('shows an invoice with its number, project, client, amount and due date', () => {
+    it('shows an invoice with its number, project, purpose, client, amount and due date', () => {
         const html = render([invoice], {});
 
         for (const text of [
             'INV-41',
             'Website Redesign',
+            'First payment',
             'Al-Madar Digital',
             '1,250.500 د.ل',
             '2026-12-22',
