@@ -558,4 +558,9 @@
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Edge adds its own eye to password boxes; ours is the only one we want. */
+    input::-ms-reveal {
+        display: none;
+    }
 }
