@@ -7,16 +7,16 @@ Team: Ramadan Osama Swedik (front end), Omar Elkaleh, Mohamed Eltabouli.
 
 ## What it does
 
-|     | Requirement                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------- |
-| FR1 | Log in before seeing anything                                                                        |
-| FR2 | Clients: create, view, edit, delete                                                                  |
-| FR3 | Projects, each linked to a client, status Active or Completed                                        |
-| FR4 | Invoices, each linked to a project, with amount and due date, status Draft, Pending, Paid or Overdue |
-| FR5 | Dashboard: total clients and total overdue sum                                                       |
-| FR6 | Export an invoice as a PDF                                                                           |
-| FR7 | Every night at 00:00, pending invoices past their due date become Overdue                            |
-| FR8 | Nightly database backup, and abandoned drafts are purged                                             |
+|     | Requirement                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------- |
+| FR1 | Log in before seeing anything                                                                                 |
+| FR2 | Clients: create, view, edit, delete                                                                           |
+| FR3 | Projects, each linked to a client, status Active or Completed                                                 |
+| FR4 | Invoices, each linked to a project, with amount and due date, status Draft, Pending, Paid or Overdue          |
+| FR5 | Dashboard: total clients and total overdue sum, plus active projects, invoices by status and what is due soon |
+| FR6 | Export an invoice as a PDF                                                                                    |
+| FR7 | Every night at 00:00, pending invoices past their due date become Overdue                                     |
+| FR8 | Nightly database backup, and abandoned drafts are purged                                                      |
 
 Non-functional: pages load in under 2 s (NFR1), Bcrypt passwords and session timeout (NFR2),
 nightly backups (NFR3), works from 320px phones to desktops (NFR4), foreign keys with cascade
@@ -62,7 +62,7 @@ php artisan migrate:fresh --seed
 
 ## Scheduled tasks
 
-Run Laravel's task scheduler locally so nightly jobs execute automatically. At `00:00` it marks past-due pending invoices as overdue and purges abandoned draft invoices older than 30 days; at `01:00` it backs up the database (`db:backup`):
+Run Laravel's task scheduler locally so nightly jobs execute automatically. Times are Libyan time. At `00:00` it marks past-due pending invoices as overdue and purges abandoned draft invoices older than 30 days; at `01:00` it backs up the database (`db:backup`):
 
 ```bash
 php artisan schedule:work
