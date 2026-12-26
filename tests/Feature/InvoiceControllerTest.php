@@ -401,4 +401,63 @@ class InvoiceControllerTest extends TestCase
             'due_date' => '2026-12-22',
         ]);
     }
+
+    public function test_search_escapes_sql_like_wildcards_literally(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::factory()->for($user)->create(['name' => 'Al-Madar Digital']);
+        $plainProject = Project::factory()->for($client)->create(['title' => 'Corporate Website Redesign']);
+        Invoice::factory()->pending()->for($plainProject)->create();
+
+        // No invoice project or client contains literal % or _ yet
+        $this->actingAs($user)
+            ->get(route('invoices.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->has('invoices.data', 0)
+            );
+
+        $this->actingAs($user)
+            ->get(route('invoices.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->has('invoices.data', 0)
+            );
+
+        $percentProject = Project::factory()->for($client)->create(['title' => '50% Deposit']);
+        $percentInvoice = Invoice::factory()->pending()->for($percentProject)->create();
+
+        $underscoreProject = Project::factory()->for($client)->create(['title' => 'phase_1']);
+        $underscoreInvoice = Invoice::factory()->pending()->for($underscoreProject)->create();
+
+        $this->actingAs($user)
+            ->get(route('invoices.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->has('invoices.data', 1)
+                ->where('invoices.data.0.id', $percentInvoice->id)
+            );
+
+        $this->actingAs($user)
+            ->get(route('invoices.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->has('invoices.data', 1)
+                ->where('invoices.data.0.id', $underscoreInvoice->id)
+            );
+
+        // Normal substring search still works
+        $this->actingAs($user)
+            ->get(route('invoices.index', ['search' => 'Redesign']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->has('invoices.data', 1)
+                ->where('invoices.data.0.project.title', 'Corporate Website Redesign')
+            );
+    }
 }

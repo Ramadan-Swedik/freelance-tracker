@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateProjectStatusRequest;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\LikePattern;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -42,14 +43,17 @@ class ProjectController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%'.$search.'%';
-
             $baseQuery->where(
                 /** @param Builder<Project> $searchQuery */
-                function (Builder $searchQuery) use ($like): void {
-                    $searchQuery
-                        ->where('projects.title', 'like', $like)
-                        ->orWhereRelation('client', 'name', 'like', $like);
+                function (Builder $searchQuery) use ($search): void {
+                    LikePattern::whereContains($searchQuery, 'projects.title', $search);
+                    $searchQuery->orWhereHas(
+                        'client',
+                        /** @param Builder<Client> $clientQuery */
+                        function (Builder $clientQuery) use ($search): void {
+                            LikePattern::whereContains($clientQuery, 'name', $search);
+                        }
+                    );
                 }
             );
         }

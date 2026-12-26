@@ -322,4 +322,92 @@ class ClientControllerTest extends TestCase
             'name' => $client->name,
         ]);
     }
+
+    public function test_search_escapes_sql_like_wildcards_literally(): void
+    {
+        $user = User::factory()->create();
+
+        Client::factory()->for($user)->create([
+            'name' => 'Al-Madar Digital',
+            'email' => 'contact@almadar.ly',
+            'phone' => '0911111111',
+        ]);
+
+        // No client contains literal % or _ yet
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 0)
+            );
+
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 0)
+            );
+
+        $percentClient = Client::factory()->for($user)->create([
+            'name' => '100% Creative Studio',
+            'email' => 'hello@creative.ly',
+            'phone' => '0922222222',
+        ]);
+        $underscoreClient = Client::factory()->for($user)->create([
+            'name' => 'Studio North',
+            'email' => 'billing_team@north.ly',
+            'phone' => '0933333333',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => '%']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 1)
+                ->where('clients.data.0.id', $percentClient->id)
+            );
+
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => '_']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 1)
+                ->where('clients.data.0.id', $underscoreClient->id)
+            );
+
+        $underscoreEmailClient = Client::factory()->for($user)->create([
+            'name' => 'Underscore Email Client',
+            'email' => 'contact_ly@example.com',
+            'phone' => '0944444444',
+        ]);
+        Client::factory()->for($user)->create([
+            'name' => 'Decoy Email Client',
+            'email' => 'contactxly@example.com',
+            'phone' => '0955555555',
+        ]);
+
+        // Underscore matches literally and does not act as a single-character wildcard
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => 'contact_ly']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 1)
+                ->where('clients.data.0.id', $underscoreEmailClient->id)
+            );
+
+        // Normal substring search still works
+        $this->actingAs($user)
+            ->get(route('clients.index', ['search' => 'Madar']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('clients/index')
+                ->has('clients.data', 1)
+                ->where('clients.data.0.name', 'Al-Madar Digital')
+            );
+    }
 }
