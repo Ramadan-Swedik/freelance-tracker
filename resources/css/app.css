@@ -6,6 +6,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant galaxy (&:is(.theme-galaxy *));
 
 /* `inline`: a `dark` class on one element (home page) changes the colours inside it too. */
 @theme inline {
@@ -97,10 +98,11 @@
     --brand-purple: #6a4bc4;
     --brand-indigo: #2c3592;
     --brand-navy: #10121a;
-    --galaxy-core: #18204d;
-    --galaxy-edge: #05060b;
-    --star: rgb(255 255 255 / 0.9);
-    --star-dim: rgb(214 228 255 / 0.55);
+    --galaxy-core: #ffffff;
+    --galaxy-middle: #e6ebfa;
+    --galaxy-edge: #d3dbf3;
+    --star: rgb(106 75 196 / 0.75);
+    --star-dim: rgb(81 108 217 / 0.5);
 
     --background: #f0f4fa;
     --foreground: #191b23;
@@ -155,6 +157,12 @@
 }
 
 .dark {
+    --galaxy-core: #18204d;
+    --galaxy-middle: var(--brand-navy);
+    --galaxy-edge: #05060b;
+    --star: rgb(255 255 255 / 0.9);
+    --star-dim: rgb(214 228 255 / 0.55);
+
     --background: var(--brand-navy);
     --foreground: #e1e1ed;
     --heading: #e1e1ed;
@@ -228,7 +236,7 @@
     }
 }
 
-/* ---------- Home and sign-in pages: galaxy background and logo ---------- */
+/* ---------- Galaxy background (home, sign-in and the app) and logo ---------- */
 
 /* Gradient text for the brand name. */
 @utility text-brand-gradient {
@@ -248,10 +256,12 @@
         inset: 0;
         z-index: -1;
         overflow: hidden;
+        /* cqmax below is a share of this box, so a small picture shows the same galaxy. */
+        container-type: size;
         background: radial-gradient(
             ellipse at 50% 45%,
             var(--galaxy-core) 0%,
-            var(--brand-navy) 55%,
+            var(--galaxy-middle) 55%,
             var(--galaxy-edge) 100%
         );
     }
@@ -259,8 +269,8 @@
     /* Coloured clouds that drift and fade in and out. */
     .galaxy-nebula {
         position: absolute;
-        width: 70vmax;
-        height: 70vmax;
+        width: 70cqmax;
+        height: 70cqmax;
         border-radius: 9999px;
         background: radial-gradient(
             circle,
@@ -277,34 +287,34 @@
         --nebula: var(--brand-sky);
         --drift: 46s;
         --pulse: 11s;
-        top: -30vmax;
-        left: -25vmax;
+        top: -30cqmax;
+        left: -25cqmax;
     }
     .galaxy-nebula-violet {
         --nebula: var(--brand-violet);
         --drift: 38s;
         --pulse: 14s;
-        right: -30vmax;
-        bottom: -35vmax;
+        right: -30cqmax;
+        bottom: -35cqmax;
         animation-direction: alternate-reverse;
     }
     .galaxy-nebula-indigo {
         --nebula: var(--brand-cornflower);
         --drift: 52s;
         --pulse: 9s;
-        top: 10vmax;
-        right: -20vmax;
-        width: 55vmax;
-        height: 55vmax;
+        top: 10cqmax;
+        right: -20cqmax;
+        width: 55cqmax;
+        height: 55cqmax;
     }
     .galaxy-nebula-purple {
         --nebula: var(--brand-purple);
         --drift: 60s;
         --pulse: 16s;
-        bottom: -25vmax;
-        left: -15vmax;
-        width: 50vmax;
-        height: 50vmax;
+        bottom: -25cqmax;
+        left: -15cqmax;
+        width: 50cqmax;
+        height: 50cqmax;
         animation-direction: alternate-reverse;
     }
 
@@ -313,9 +323,9 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 130vmax;
-        height: 130vmax;
-        margin: -65vmax 0 0 -65vmax;
+        width: 130cqmax;
+        height: 130cqmax;
+        margin: -65cqmax 0 0 -65cqmax;
         animation: galaxy-spin 360s linear infinite;
         will-change: transform;
     }
@@ -392,6 +402,15 @@
             );
         background-size: 500px 500px;
         animation: star-twinkle 8s ease-in-out infinite alternate-reverse;
+    }
+
+    /* Behind the app nothing moves, so the numbers are easy to read. */
+    .galaxy-still * {
+        animation: none;
+        will-change: auto;
+    }
+    .galaxy-still .galaxy-nebula {
+        opacity: 0.5;
     }
 
     /* The logo floats; on mouse hover it tilts towards the pointer and glows. */
@@ -497,10 +516,10 @@
         transform: translate(0, 0) rotate(0deg) scale(1);
     }
     50% {
-        transform: translate(8vmax, 5vmax) rotate(25deg) scale(1.15);
+        transform: translate(8cqmax, 5cqmax) rotate(25deg) scale(1.15);
     }
     100% {
-        transform: translate(-6vmax, 10vmax) rotate(50deg) scale(0.95);
+        transform: translate(-6cqmax, 10cqmax) rotate(50deg) scale(0.95);
     }
 }
 

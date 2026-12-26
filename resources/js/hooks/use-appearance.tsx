@@ -7,10 +7,14 @@ export type UseAppearanceReturn = {
     readonly appearance: Appearance;
     readonly resolvedAppearance: ResolvedAppearance;
     readonly updateAppearance: (mode: Appearance) => void;
+    /** Stars behind the app, in light and in dark. On until the user turns it off. */
+    readonly galaxy: boolean;
+    readonly updateGalaxy: (on: boolean) => void;
 };
 
 const listeners = new Set<() => void>();
 let currentAppearance: Appearance = 'system';
+let currentGalaxy = true;
 
 const prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
@@ -52,6 +56,10 @@ const applyTheme = (appearance: Appearance): void => {
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 };
 
+const applyGalaxy = (on: boolean): void => {
+    document.documentElement.classList.toggle('theme-galaxy', on);
+};
+
 const subscribe = (callback: () => void) => {
     listeners.add(callback);
 
@@ -83,6 +91,9 @@ export function initializeTheme(): void {
     currentAppearance = getStoredAppearance();
     applyTheme(currentAppearance);
 
+    currentGalaxy = localStorage.getItem('galaxy') !== 'off';
+    applyGalaxy(currentGalaxy);
+
     // Set up system theme change listener
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 }
@@ -92,6 +103,12 @@ export function useAppearance(): UseAppearanceReturn {
         subscribe,
         () => currentAppearance,
         () => 'system',
+    );
+
+    const galaxy = useSyncExternalStore(
+        subscribe,
+        () => currentGalaxy,
+        () => true,
     );
 
     const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)
@@ -111,5 +128,18 @@ export function useAppearance(): UseAppearanceReturn {
         notify();
     };
 
-    return { appearance, resolvedAppearance, updateAppearance } as const;
+    const updateGalaxy = (on: boolean): void => {
+        currentGalaxy = on;
+        localStorage.setItem('galaxy', on ? 'on' : 'off');
+        applyGalaxy(on);
+        notify();
+    };
+
+    return {
+        appearance,
+        resolvedAppearance,
+        updateAppearance,
+        galaxy,
+        updateGalaxy,
+    } as const;
 }
