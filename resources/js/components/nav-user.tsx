@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronUp } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -35,18 +35,18 @@ export function NavUser() {
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            {/* Points to where the menu opens, and back while it is open. */}
+                            <ChevronUp
+                                aria-hidden="true"
+                                className="ml-auto size-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+                            />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
                         align="end"
                         side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
+                            !isMobile && state === 'collapsed' ? 'left' : 'top'
                         }
                     >
                         <UserMenuContent user={auth.user} />
