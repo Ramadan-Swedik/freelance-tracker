@@ -190,6 +190,16 @@
             word-break: break-word;
         }
 
+        .invoice-purpose {
+            font-size: 12px;
+            font-weight: bold;
+            color: #3f3f46;
+            margin: 0 0 4px 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
         .project-meta {
             font-size: 11px;
             color: #52525b;
@@ -297,6 +307,9 @@
                 <td class="description-col">
                     @if ($project)
                         <p class="project-title shaped-text">{{ $projectTitle ?? $project->title }}</p>
+                        @if ($invoice->purpose)
+                            <p class="invoice-purpose shaped-text">{{ $invoicePurpose ?? $invoice->purpose }}</p>
+                        @endif
                         <p class="project-meta">Project Status: {{ ucfirst($project->status) }}</p>
                         @if ($project->description)
                             <p class="project-description shaped-text">{{ $projectDescription ?? $project->description }}</p>
