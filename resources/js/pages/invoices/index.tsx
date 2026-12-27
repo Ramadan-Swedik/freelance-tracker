@@ -3,6 +3,7 @@ import { FileDown, Plus, ReceiptText, SearchX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AddProjectFirst } from '@/components/add-project-first';
 import { DueDate } from '@/components/due-date';
+import { InvoiceProject } from '@/components/invoice-project';
 import { InvoiceStatusMenu } from '@/components/invoice-status-menu';
 import { ListBody } from '@/components/list-body';
 import { ListEmpty } from '@/components/list-empty';
@@ -197,10 +198,7 @@ function InvoicesTable({
                         {invoiceNumber(invoice.id)}
                     </ListCell>
                     <ListCell>
-                        <div>{invoice.project.title}</div>
-                        <div className="text-muted-foreground">
-                            {invoice.project.client.name}
-                        </div>
+                        <InvoiceProject invoice={invoice} />
                     </ListCell>
                     <ListCell className="text-right font-medium">
                         <Money amount={invoice.amount} />
@@ -248,10 +246,7 @@ function InvoiceCards({
                                 />
                             </div>
                             <div className="space-y-1 wrap-anywhere">
-                                <p>{invoice.project.title}</p>
-                                <p className="text-muted-foreground">
-                                    {invoice.project.client.name}
-                                </p>
+                                <InvoiceProject invoice={invoice} />
                             </div>
                         </div>
                         <div className="flex flex-wrap items-end justify-between gap-3 text-sm">

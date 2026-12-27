@@ -23,7 +23,13 @@ export function InvoiceForm({
             action={invoice ? update.url(invoice.id) : store.url()}
             isNew={!invoice}
             cancelUrl={index.url()}
-            fieldOrder={['project_id', 'amount', 'due_date', 'status']}
+            fieldOrder={[
+                'project_id',
+                'purpose',
+                'amount',
+                'due_date',
+                'status',
+            ]}
         >
             {(errors) => (
                 <>
@@ -38,6 +44,15 @@ export function InvoiceForm({
                         }))}
                         defaultValue={invoice && String(invoice.project_id)}
                         error={errors.project_id}
+                    />
+                    <TextField
+                        name="purpose"
+                        label="Purpose"
+                        maxLength={255}
+                        autoComplete="off"
+                        hint="For example: First payment. It also shows in the PDF and its file name."
+                        defaultValue={invoice?.purpose ?? undefined}
+                        error={errors.purpose}
                     />
                     <TextField
                         name="amount"
