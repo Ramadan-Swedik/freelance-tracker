@@ -18,7 +18,8 @@ export default function AuthSimpleLayout({
         >
             <GalaxyBackground />
 
-            <header className="flex items-center gap-1 p-5 md:p-7">
+            {/* The bright cloud drifts behind this header, so its grey text is lighter here. */}
+            <header className="flex items-center gap-1 p-5 [--muted-foreground:var(--foreground)] md:p-7">
                 <AppLogo />
             </header>
 
