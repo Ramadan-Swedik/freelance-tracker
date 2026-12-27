@@ -98,11 +98,15 @@
     --brand-purple: #6a4bc4;
     --brand-indigo: #2c3592;
     --brand-navy: #10121a;
-    --galaxy-core: #ffffff;
-    --galaxy-middle: #e6ebfa;
-    --galaxy-edge: #d3dbf3;
-    --star: rgb(106 75 196 / 0.75);
-    --star-dim: rgb(81 108 217 / 0.5);
+    --galaxy-core: #dfe4ff;
+    --galaxy-middle: #b9c3f8;
+    --galaxy-edge: #9a8fe6;
+    /* How strong the clouds and the swirl are behind the app, and how big the stars are. */
+    --galaxy-cloud: 1;
+    --galaxy-swirl: 2;
+    --star: #ffffff;
+    --star-dim: rgb(255 255 255 / 0.85);
+    --star-size: 2;
 
     --background: #f0f4fa;
     --foreground: #191b23;
@@ -156,6 +160,11 @@
     --status-brand-foreground: #460085;
 }
 
+/* The light galaxy is darker than the plain page, so the grey text on it is darker too. */
+:root.theme-galaxy:not(.dark) {
+    --muted-foreground: #3f4150;
+}
+
 .dark {
     /* The sign-in pages are dark on a light device too: without this, autofilled boxes turn white. */
     color-scheme: dark;
@@ -165,6 +174,9 @@
     --galaxy-edge: #05060b;
     --star: rgb(255 255 255 / 0.9);
     --star-dim: rgb(214 228 255 / 0.55);
+    --star-size: 1;
+    --galaxy-cloud: 0.5;
+    --galaxy-swirl: 1;
 
     --background: var(--brand-navy);
     --foreground: #e1e1ed;
@@ -338,8 +350,18 @@
         border-radius: 9999px;
         background: radial-gradient(
             ellipse at center,
-            color-mix(in oklab, var(--brand-periwinkle) 22%, transparent) 0%,
-            color-mix(in oklab, var(--brand-violet) 10%, transparent) 35%,
+            color-mix(
+                    in oklab,
+                    var(--brand-periwinkle) calc(22% * var(--galaxy-swirl)),
+                    transparent
+                )
+                0%,
+            color-mix(
+                    in oklab,
+                    var(--brand-violet) calc(10% * var(--galaxy-swirl)),
+                    transparent
+                )
+                35%,
             transparent 70%
         );
         transform: rotate(-24deg);
@@ -352,54 +374,92 @@
     }
     .galaxy-stars {
         background-image:
-            radial-gradient(1.5px 1.5px at 20px 30px, var(--star), transparent),
-            radial-gradient(1px 1px at 90px 140px, var(--star), transparent),
             radial-gradient(
-                1.5px 1.5px at 160px 60px,
+                calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at
+                    20px 30px,
                 var(--star),
                 transparent
             ),
-            radial-gradient(1px 1px at 230px 210px, var(--star), transparent),
-            radial-gradient(2px 2px at 280px 110px, var(--star), transparent),
-            radial-gradient(1px 1px at 60px 250px, var(--star), transparent);
+            radial-gradient(
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    90px 140px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(
+                calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at
+                    160px 60px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    230px 210px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(
+                calc(2px * var(--star-size)) calc(2px * var(--star-size)) at
+                    280px 110px,
+                var(--star),
+                transparent
+            ),
+            radial-gradient(
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    60px 250px,
+                var(--star),
+                transparent
+            );
         background-size: 320px 320px;
         animation: star-twinkle 5s ease-in-out infinite alternate;
     }
     .galaxy-stars-far {
         background-image:
-            radial-gradient(1px 1px at 40px 80px, var(--star-dim), transparent),
             radial-gradient(
-                1px 1px at 130px 20px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    40px 80px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 210px 170px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    130px 20px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 330px 260px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    210px 170px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 400px 90px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    330px 260px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 470px 330px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    400px 90px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 90px 400px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    470px 330px,
                 var(--star-dim),
                 transparent
             ),
             radial-gradient(
-                1px 1px at 280px 450px,
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    90px 400px,
+                var(--star-dim),
+                transparent
+            ),
+            radial-gradient(
+                calc(1px * var(--star-size)) calc(1px * var(--star-size)) at
+                    280px 450px,
                 var(--star-dim),
                 transparent
             );
@@ -413,7 +473,7 @@
         will-change: auto;
     }
     .galaxy-still .galaxy-nebula {
-        opacity: 0.5;
+        opacity: var(--galaxy-cloud);
     }
 
     /* The logo floats; on mouse hover it tilts towards the pointer and glows. */
