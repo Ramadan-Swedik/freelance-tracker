@@ -146,6 +146,7 @@ class DemoDataSeeder extends Seeder
         ]);
 
         Invoice::factory()->overdue()->for($websiteRedesign)->create([
+            'purpose' => 'First payment',
             'amount' => '1250.500',
             'due_date' => now()->subDays(14)->toDateString(),
         ]);
@@ -156,16 +157,19 @@ class DemoDataSeeder extends Seeder
         ]);
 
         Invoice::factory()->pending()->for($websiteRedesign)->create([
+            'purpose' => 'Final milestone',
             'amount' => '1500.000',
             'due_date' => now()->subDays(10)->toDateString(),
         ]);
 
         Invoice::factory()->pending()->for($coffeeStore)->create([
+            'purpose' => 'Storefront setup deposit',
             'amount' => '2400.000',
             'due_date' => now()->addDays(15)->toDateString(),
         ]);
 
         Invoice::factory()->paid()->for($trackingPortal)->create([
+            'purpose' => 'Full project delivery',
             'amount' => '4800.000',
             'due_date' => now()->subDays(30)->toDateString(),
         ]);
@@ -257,11 +261,13 @@ class DemoDataSeeder extends Seeder
         ]);
 
         Invoice::factory()->overdue()->for($bookingPlatform)->create([
+            'purpose' => 'Booking engine milestone',
             'amount' => '1800.000',
             'due_date' => now()->subDays(8)->toDateString(),
         ]);
 
         Invoice::factory()->pending()->for($bookingPlatform)->create([
+            'purpose' => 'Final launch payment',
             'amount' => '950.500',
             'due_date' => now()->subDays(6)->toDateString(),
         ]);

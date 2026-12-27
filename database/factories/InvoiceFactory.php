@@ -20,6 +20,7 @@ class InvoiceFactory extends Factory
     {
         return [
             'project_id' => Project::factory(),
+            'purpose' => null,
             'amount' => fake()->randomFloat(3, 50, 5000),
             'due_date' => fake()->dateTimeBetween('now', '+30 days')->format('Y-m-d'),
             'status' => 'draft',

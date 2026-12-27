@@ -14,13 +14,14 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $project_id
+ * @property string|null $purpose
  * @property string $amount
  * @property Carbon $due_date
  * @property string $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['project_id', 'amount', 'due_date', 'status'])]
+#[Fillable(['project_id', 'purpose', 'amount', 'due_date', 'status'])]
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */

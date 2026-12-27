@@ -460,4 +460,90 @@ class InvoiceControllerTest extends TestCase
                 ->where('invoices.data.0.project.title', 'Corporate Website Redesign')
             );
     }
+
+    public function test_purpose_is_validated_normalized_persisted_and_exposed_in_inertia_props(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::factory()->for($user)->create();
+        $project = Project::factory()->for($client)->create();
+
+        // Store with trimmed purpose
+        $this->actingAs($user)
+            ->post(route('invoices.store'), [
+                'project_id' => $project->id,
+                'purpose' => '  First payment  ',
+                'amount' => '1250.500',
+                'due_date' => '2026-12-22',
+                'status' => 'pending',
+            ])
+            ->assertRedirect(route('invoices.index'));
+
+        $invoice = Invoice::query()->firstOrFail();
+        $this->assertSame('First payment', $invoice->purpose);
+
+        // Exposed in index and edit Inertia props
+        $this->actingAs($user)
+            ->get(route('invoices.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/index')
+                ->where('invoices.data.0.purpose', 'First payment')
+            );
+
+        $this->actingAs($user)
+            ->get(route('invoices.edit', $invoice))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('invoices/edit')
+                ->where('invoice.purpose', 'First payment')
+            );
+
+        // Omitting purpose on update preserves the existing value
+        $this->actingAs($user)
+            ->put(route('invoices.update', $invoice), [
+                'project_id' => $project->id,
+                'amount' => '1300.000',
+                'due_date' => '2026-12-25',
+                'status' => 'pending',
+            ])
+            ->assertRedirect(route('invoices.index'));
+
+        $this->assertSame('First payment', $invoice->fresh()?->purpose);
+
+        // Sending whitespace-only purpose normalizes to null
+        $this->actingAs($user)
+            ->put(route('invoices.update', $invoice), [
+                'project_id' => $project->id,
+                'purpose' => '   ',
+                'amount' => '1300.000',
+                'due_date' => '2026-12-25',
+                'status' => 'pending',
+            ])
+            ->assertRedirect(route('invoices.index'));
+
+        $this->assertNull($invoice->fresh()?->purpose);
+
+        // Exceeding 255 characters fails validation on both store and update
+        $tooLong = str_repeat('a', 256);
+
+        $this->actingAs($user)
+            ->post(route('invoices.store'), [
+                'project_id' => $project->id,
+                'purpose' => $tooLong,
+                'amount' => '500.000',
+                'due_date' => '2026-12-22',
+                'status' => 'draft',
+            ])
+            ->assertSessionHasErrors(['purpose']);
+
+        $this->actingAs($user)
+            ->put(route('invoices.update', $invoice), [
+                'project_id' => $project->id,
+                'purpose' => $tooLong,
+                'amount' => '500.000',
+                'due_date' => '2026-12-22',
+                'status' => 'draft',
+            ])
+            ->assertSessionHasErrors(['purpose']);
+    }
 }
