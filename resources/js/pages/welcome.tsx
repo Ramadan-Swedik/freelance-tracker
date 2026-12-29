@@ -24,7 +24,7 @@ export default function Welcome() {
                         <p className="text-lg font-medium text-foreground">
                             Client &amp; Invoice Tracker
                         </p>
-                        <p className="mx-auto max-w-md text-sm text-muted-foreground sm:text-base">
+                        <p className="mx-auto max-w-md text-sm text-foreground/80 sm:text-base">
                             Keep every client, project and invoice in one place,
                             and see who owes you at a glance.
                         </p>
