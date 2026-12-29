@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import SocialLogin from '@/components/social-login';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,12 +9,14 @@ import { Label } from '@/components/ui/label';
 import { errorProps } from '@/lib/error-props';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import type { SocialProvider } from '@/types';
 
 type Props = {
     passwordRules: string;
+    socialProviders: SocialProvider[];
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, socialProviders }: Props) {
     return (
         <>
             <Head title="Register" />
@@ -115,6 +118,8 @@ export default function Register({ passwordRules }: Props) {
                                 Create account
                             </Button>
                         </div>
+
+                        <SocialLogin providers={socialProviders} tabIndex={6} />
 
                         <div className="text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
