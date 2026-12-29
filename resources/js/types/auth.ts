@@ -22,3 +22,9 @@ export type TwoFactorSetupData = {
 export type TwoFactorSecretKey = {
     secretKey: string;
 };
+
+/**
+ * Sign-in providers the server has keys for, in the order to show them. The login and register
+ * pages get them as `socialProviders`; an empty list means no "Continue with" buttons.
+ */
+export type SocialProvider = 'google' | 'github';

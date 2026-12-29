@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import SocialLogin from '@/components/social-login';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,13 +11,19 @@ import { errorProps } from '@/lib/error-props';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import type { SocialProvider } from '@/types';
 
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    socialProviders: SocialProvider[];
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({
+    status,
+    canResetPassword,
+    socialProviders,
+}: Props) {
     return (
         <>
             <Head title="Log in" />
@@ -97,6 +104,8 @@ export default function Login({ status, canResetPassword }: Props) {
                                 Log in
                             </Button>
                         </div>
+
+                        <SocialLogin providers={socialProviders} tabIndex={5} />
 
                         <div className="text-center text-sm text-muted-foreground">
                             Don't have an account?{' '}
