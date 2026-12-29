@@ -208,6 +208,10 @@ class InvoiceController extends Controller
             ? PdfText::shape($client->company, 40)
             : null;
 
+        $invoicePurpose = $invoice->purpose !== null && $invoice->purpose !== ''
+            ? PdfText::shape($invoice->purpose, 55)
+            : null;
+
         $output = Pdf::loadView('invoices.pdf', [
             'invoice' => $invoice,
             'invoiceNumber' => $invoiceNumber,
@@ -219,11 +223,12 @@ class InvoiceController extends Controller
             'clientCompany' => $clientCompany,
             'projectTitle' => PdfText::shape($project?->title, 55),
             'projectDescription' => PdfText::shape($project?->description, 65),
+            'invoicePurpose' => $invoicePurpose,
             'formattedAmount' => Money::formatForPdf($invoice->amount),
         ])->setPaper('a4')->output();
 
-        $utf8Filename = InvoicePdfFilename::utf8($project?->title, $invoice->id);
-        $asciiFallback = InvoicePdfFilename::asciiFallback($project?->title, $invoice->id);
+        $utf8Filename = InvoicePdfFilename::utf8($project?->title, $invoice->id, $invoice->purpose);
+        $asciiFallback = InvoicePdfFilename::asciiFallback($project?->title, $invoice->id, $invoice->purpose);
 
         return new HttpResponse($output, 200, [
             'Content-Type' => 'application/pdf',

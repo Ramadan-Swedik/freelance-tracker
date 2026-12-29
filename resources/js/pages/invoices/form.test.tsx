@@ -38,6 +38,7 @@ const projects: ProjectOption[] = [
 const invoice: Invoice = {
     id: 41,
     project_id: 4,
+    purpose: 'First payment',
     amount: '1250.500',
     due_date: '2026-12-22',
     status: 'pending',
@@ -74,9 +75,23 @@ describe('invoice form', () => {
 
         expect(html).toContain('data-to="put /invoices/41"');
         expect(html).toContain('INV-41');
+        expect(html).toContain('value="First payment"');
         expect(html).toContain('value="1250.500"');
         expect(html).toContain('value="2026-12-22"');
         expect(html).not.toContain('Choose a project');
+    });
+
+    it('has an optional purpose that is empty when the invoice has none', () => {
+        const html = renderToStaticMarkup(
+            <InvoicesEdit
+                invoice={{ ...invoice, purpose: null }}
+                projects={projects}
+            />,
+        );
+        const [box] = html.match(/<input[^>]*id="purpose"[^>]*>/)!;
+
+        expect(box).toMatch(/maxlength="255"/i);
+        expect(box).not.toMatch(/required|value=/);
     });
 
     it('keeps the year of the due date to 4 digits', () => {

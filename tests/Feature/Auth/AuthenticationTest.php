@@ -32,6 +32,56 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_the_dashboard_opens_after_login_even_when_another_page_was_asked_for(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get(route('invoices.index'))->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_the_dashboard_opens_after_the_two_factor_code_even_when_another_page_was_asked_for(): void
+    {
+        $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+
+        $user = User::factory()->withTwoFactor()->create();
+
+        $this->get(route('invoices.index'))->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('two-factor.login'));
+
+        $this->post(route('two-factor.login.store'), [
+            'recovery_code' => $user->recoveryCodes()[0],
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_the_dashboard_opens_after_registering_even_when_another_page_was_asked_for(): void
+    {
+        $this->skipUnlessFortifyHas(Features::registration());
+
+        $this->get(route('invoices.index'))->assertRedirect(route('login'));
+
+        $this->post(route('register.store'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticated();
+    }
+
     public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()
     {
         $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());

@@ -26,6 +26,7 @@ const props: DashboardProps = {
         {
             id: 41,
             project_id: 4,
+            purpose: null,
             amount: '750.000',
             due_date: '2026-12-28',
             status: 'pending',

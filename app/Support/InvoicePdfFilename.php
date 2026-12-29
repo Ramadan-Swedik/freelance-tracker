@@ -4,28 +4,33 @@ namespace App\Support;
 
 class InvoicePdfFilename
 {
-    public const MAX_TITLE_LENGTH = 60;
+    public const MAX_TITLE_BYTES = 80;
+
+    public const MAX_PURPOSE_BYTES = 60;
 
     /**
-     * Build a safe UTF-8 attachment filename: "{Project Title} - INV-{id}.pdf".
+     * Build a safe UTF-8 attachment filename:
+     * "{Project Title} - {Purpose} - INV-{id}.pdf" when purpose is present,
+     * or "{Project Title} - INV-{id}.pdf" otherwise.
      */
-    public static function utf8(?string $projectTitle, int $invoiceId): string
+    public static function utf8(?string $projectTitle, int $invoiceId, ?string $purpose = null): string
     {
-        $title = self::sanitizeTitle($projectTitle);
+        $segments = array_values(array_filter([
+            self::sanitizeSegment($projectTitle, self::MAX_TITLE_BYTES),
+            self::sanitizeSegment($purpose, self::MAX_PURPOSE_BYTES),
+        ], static fn (string $segment): bool => $segment !== ''));
 
-        if ($title === '') {
-            return "INV-{$invoiceId}.pdf";
-        }
+        $segments[] = "INV-{$invoiceId}";
 
-        return "{$title} - INV-{$invoiceId}.pdf";
+        return implode(' - ', $segments).'.pdf';
     }
 
     /**
      * Build a safe ASCII-only fallback filename for Content-Disposition headers.
      */
-    public static function asciiFallback(?string $projectTitle, int $invoiceId): string
+    public static function asciiFallback(?string $projectTitle, int $invoiceId, ?string $purpose = null): string
     {
-        $filename = self::utf8($projectTitle, $invoiceId);
+        $filename = self::utf8($projectTitle, $invoiceId, $purpose);
 
         if (preg_match('/^[\x20-\x7E]+$/', $filename) === 1) {
             return $filename;
@@ -35,15 +40,15 @@ class InvoicePdfFilename
     }
 
     /**
-     * Sanitize and cap a project title for safe use in PDF download filenames.
+     * Sanitize and UTF-8 byte-cap a filename segment (title or purpose).
      */
-    public static function sanitizeTitle(?string $projectTitle): string
+    public static function sanitizeSegment(?string $value, int $maxBytes): string
     {
-        if ($projectTitle === null) {
+        if ($value === null) {
             return '';
         }
 
-        $cleaned = preg_replace('/[\/\\\\:*?"<>|%\x00-\x1F\x7F]+/u', ' ', $projectTitle);
+        $cleaned = preg_replace('/[\/\\\\:*?"<>|%\x00-\x1F\x7F]+/u', ' ', $value);
         $collapsed = preg_replace('/\s+/u', ' ', $cleaned ?? '');
         $trimmed = trim($collapsed ?? '', ' .');
 
@@ -51,10 +56,18 @@ class InvoicePdfFilename
             return '';
         }
 
-        if (mb_strlen($trimmed, 'UTF-8') > self::MAX_TITLE_LENGTH) {
-            $trimmed = rtrim(mb_substr($trimmed, 0, self::MAX_TITLE_LENGTH, 'UTF-8'), ' .');
+        if (strlen($trimmed) > $maxBytes) {
+            $trimmed = rtrim(mb_strcut($trimmed, 0, $maxBytes, 'UTF-8'), ' .');
         }
 
         return $trimmed;
+    }
+
+    /**
+     * Sanitize and byte-cap a project title for safe use in PDF download filenames.
+     */
+    public static function sanitizeTitle(?string $projectTitle): string
+    {
+        return self::sanitizeSegment($projectTitle, self::MAX_TITLE_BYTES);
     }
 }

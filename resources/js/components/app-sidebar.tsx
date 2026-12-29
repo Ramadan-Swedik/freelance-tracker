@@ -51,7 +51,11 @@ export function AppSidebar() {
     const closeMobileMenu = useMobileNavigation();
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar
+            collapsible="icon"
+            variant="inset"
+            className="galaxy:*:data-[sidebar=sidebar]:rounded-xl galaxy:*:data-[sidebar=sidebar]:bg-sidebar/50"
+        >
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

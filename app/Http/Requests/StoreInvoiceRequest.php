@@ -21,6 +21,25 @@ class StoreInvoiceRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('purpose')) {
+            return;
+        }
+
+        $purpose = $this->input('purpose');
+
+        if (is_string($purpose)) {
+            $trimmed = trim($purpose);
+            $this->merge([
+                'purpose' => $trimmed === '' ? null : $trimmed,
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -41,6 +60,7 @@ class StoreInvoiceRequest extends FormRequest
                     }
                 },
             ],
+            'purpose' => ['nullable', 'string', 'max:255'],
             'amount' => [
                 'bail',
                 'required',
