@@ -91,6 +91,10 @@ class SocialAuthTest extends TestCase
         $this->configureProviders(google: true, github: true);
 
         $googleDriver = Mockery::mock(AbstractProvider::class);
+        $googleDriver->shouldReceive('redirectUrl')
+            ->once()
+            ->with(route('social.callback', 'google'))
+            ->andReturnSelf();
         $googleDriver->shouldReceive('redirect')
             ->once()
             ->andReturn(new RedirectResponse('https://accounts.google.com/o/oauth2/auth'));
@@ -104,6 +108,10 @@ class SocialAuthTest extends TestCase
             ->assertRedirect('https://accounts.google.com/o/oauth2/auth');
 
         $githubDriver = Mockery::mock(AbstractProvider::class);
+        $githubDriver->shouldReceive('redirectUrl')
+            ->once()
+            ->with(route('social.callback', 'github'))
+            ->andReturnSelf();
         $githubDriver->shouldReceive('scopes')
             ->once()
             ->with(['user:email'])
@@ -119,6 +127,23 @@ class SocialAuthTest extends TestCase
 
         $this->get(route('social.redirect', 'github'))
             ->assertRedirect('https://github.com/login/oauth/authorize');
+    }
+
+    public function test_provider_sends_the_visitor_back_to_the_site_they_are_on_not_app_url(): void
+    {
+        $this->configureProviders(google: true, github: true);
+        config(['app.url' => 'http://localhost']);
+
+        foreach (['google', 'github'] as $provider) {
+            $location = $this->get("https://freelance.example/auth/{$provider}/redirect")
+                ->assertRedirect()
+                ->headers->get('Location');
+
+            $this->assertStringContainsString(
+                'redirect_uri='.urlencode("https://freelance.example/auth/{$provider}/callback"),
+                (string) $location,
+            );
+        }
     }
 
     public function test_google_callback_creates_passwordless_user_fires_login_event_and_lands_on_dashboard(): void
