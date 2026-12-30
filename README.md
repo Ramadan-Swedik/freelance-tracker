@@ -3,13 +3,17 @@
 A web app for a freelancer to keep clients, their projects, and the invoices on those projects in
 one place, and to see at a glance how many clients they have and how much money is overdue.
 
-Team: Ramadan Osama Swedik (front end), Omar Elkaleh, Mohamed Eltabouli.
+Team: Ramadan Osama Swedik (front end), Omar Elkaleh (back end), Mohamed Eltabouli (documentation).
+
+**Live demo:** https://freelance-iczd.onrender.com. Log in as `omar@example.com` / `password`, or
+continue with your own Google or GitHub account. The demo data resets every time the server
+restarts (see [Deployment](#deployment)).
 
 ## What it does
 
 |     | Requirement                                                                                                   |
 | --- | ------------------------------------------------------------------------------------------------------------- |
-| FR1 | Log in before seeing anything                                                                                 |
+| FR1 | Log in before seeing anything (email and password, or Google or GitHub), with optional two-factor sign-in     |
 | FR2 | Clients: create, view, edit, delete                                                                           |
 | FR3 | Projects, each linked to a client, status Active or Completed                                                 |
 | FR4 | Invoices, each linked to a project, with amount and due date, status Draft, Pending, Paid or Overdue          |
@@ -23,17 +27,22 @@ nightly backups (NFR3), works from 320px phones to desktops (NFR4), foreign keys
 delete and fixed status values (NFR5).
 
 **Money:** every amount is in Libyan dinars (LYD, د.ل), stored and shown with 3 decimals, because a
-dinar has 1,000 dirhams. Billing clients abroad in USD is planned for after the core app works.
+dinar has 1,000 dirhams.
+
+**Not in this release (future features):** billing clients abroad in USD (issue #28) and a full
+Arabic, right-to-left interface (issue #50). Arabic client names and the د.ل sign already display
+correctly, on screen and in the PDF.
 
 ## Stack
 
-| Layer     | Choice                                                                    |
-| --------- | ------------------------------------------------------------------------- |
-| Back end  | Laravel 13, PHP 8.4, MySQL                                                |
-| Front end | React 19 + TypeScript, rendered through Inertia 3 (no separate API)       |
-| UI        | Tailwind 4, shadcn/ui, lucide icons                                       |
-| Build     | Vite+                                                                     |
-| Checks    | PHPUnit, PHPStan, Pint, Vite+ check, TypeScript, lefthook, GitHub Actions |
+| Layer     | Choice                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| Back end  | Laravel 13, PHP 8.4, MySQL, Fortify (sign-in, 2FA), Socialite (Google, GitHub) |
+| Front end | React 19 + TypeScript, rendered through Inertia 3 (no separate API)            |
+| UI        | Tailwind 4, shadcn/ui, lucide icons                                            |
+| Build     | Vite+                                                                          |
+| Checks    | PHPUnit, PHPStan, Pint, Vite+ check, TypeScript, lefthook, GitHub Actions      |
+| Hosting   | Docker image on Render's free plan, deployed from `main`                       |
 
 ## Getting started
 
@@ -59,6 +68,27 @@ php artisan migrate:fresh --seed
 | ------------ | ------------------ | ---------- |
 | Omar Elkaleh | `omar@example.com` | `password` |
 | Sara Benali  | `sara@example.com` | `password` |
+
+## Sign in with Google or GitHub (optional)
+
+The "Continue with Google" and "Continue with GitHub" buttons show only when that provider's keys
+are set, so without them the app works with email and password alone. To turn one on:
+
+1. Create an OAuth app: Google Cloud Console (APIs & Services, then Clients, type Web application)
+   or GitHub (Settings, Developer settings, OAuth Apps).
+2. Give it the callback address `<your site>/auth/google/callback` or `<your site>/auth/github/callback`,
+   for example `http://localhost:8000/auth/github/callback` locally.
+3. Put its keys in `.env` (locally) or in the host's environment settings, never in the code:
+
+```dotenv
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+```
+
+A Google or GitHub sign-in needs a verified email on that account, and it never joins an
+existing account that has a password: that person logs in with their password instead.
 
 ## Scheduled tasks
 
@@ -103,6 +133,28 @@ To restore from a SQLite backup:
 ```bash
 cp storage/app/backups/backup-YYYY-MM-DD-HHMMSS.sqlite database/database.sqlite
 ```
+
+## Deployment
+
+The live demo runs the `Dockerfile` on [Render](https://render.com)'s free plan (Docker runtime,
+branch `main`, Root Directory left empty). Every merge into `main` builds and deploys it again,
+which takes about 10 minutes.
+
+On start, `docker/start.sh` creates a SQLite database, migrates and seeds it, marks overdue
+invoices, and serves the app. The free plan has no lasting disk, so **all data, including new
+accounts, resets when the server restarts**, and it sleeps after 15 minutes without visitors
+(the first visit after that takes about a minute).
+
+Environment variables to set on Render:
+
+| Variable                                   | Value                                                          |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `APP_KEY`                                  | from `php artisan key:generate --show` (starts `base64:`)      |
+| `APP_URL`                                  | the site's address, e.g. `https://freelance-iczd.onrender.com` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, for Google sign-in                                   |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional, for GitHub sign-in                                   |
+
+Render's "Generate" button makes a value in the wrong shape for `APP_KEY`; use the command above.
 
 ## Working on it
 
