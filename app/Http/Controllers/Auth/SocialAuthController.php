@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 use Laravel\Fortify\Features;
 use Laravel\Socialite\AbstractUser;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
@@ -30,7 +31,7 @@ class SocialAuthController extends Controller
     {
         abort_unless(SocialProviders::isConfigured($provider), 404);
 
-        $driver = Socialite::driver($provider);
+        $driver = $this->driver($provider);
 
         if ($provider === 'github' && $driver instanceof AbstractProvider) {
             $driver->scopes(['user:email']);
@@ -55,7 +56,7 @@ class SocialAuthController extends Controller
         }
 
         try {
-            $socialUser = Socialite::driver($provider)->user();
+            $socialUser = $this->driver($provider)->user();
         } catch (InvalidStateException) {
             return $this->redirectWithSocialError(
                 "Your {$providerLabel} sign-in session expired. Try signing in again."
@@ -150,6 +151,21 @@ class SocialAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    /**
+     * The provider's driver, told to send the visitor back to the address they are on. Building the
+     * callback from APP_URL breaks on hosts that leave it unset (it falls back to localhost).
+     */
+    private function driver(string $provider): Provider
+    {
+        $driver = Socialite::driver($provider);
+
+        if ($driver instanceof AbstractProvider) {
+            $driver->redirectUrl(route('social.callback', $provider));
+        }
+
+        return $driver;
     }
 
     /**
